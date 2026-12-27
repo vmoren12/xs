@@ -46,6 +46,8 @@ export default {
   'drop.try': 'Prueba con un ejemplo:',
   'drop.tryPdf': 'PDF escaneado',
   'drop.tryPhoto': 'foto',
+  'size.before': 'Original', 'size.after': 'Comprimido', 'size.saved': 'Ahorro',
+  'size.less': p => `−${p.n} %`,
   'list.label': 'Archivos',
   'view.label': 'Vista previa',
 
@@ -135,7 +137,6 @@ export default {
   'dock.many': p => `Son ${p.n} archivos y has puesto un máximo de ${p.max}.`,
   'dock.overTotal': p => `La suma pasa de ${fmtLimit(p.b)}.`,
   'dock.files': p => files(p.n),
-  'dock.to': 'pasa a',
   'dock.saved': p => `${p.n} % menos`,
   'dock.zipping': 'Cerrando el ZIP…',
   'dock.downloaded': p => `Descargado: ${p.name}`,

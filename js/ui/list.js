@@ -1,7 +1,7 @@
 /* Lista de archivos. Cada fila lleva una prensa en miniatura: la extensión se aplasta tanto como el archivo. */
 import { t } from '../i18n.js';
 import { $, h, s, setText } from '../lib/dom.js';
-import { extOf, fmt } from '../lib/format.js';
+import { extOf, fmt, saved } from '../lib/format.js';
 import { onChange, removeItem, select, selected, session, sizeOf, stateOf } from '../session.js';
 import { status } from './describe.js';
 
@@ -19,11 +19,11 @@ function buildRow(it) {
   const clip = s('clipPath', { id: `clip${it.id}` }, s('rect', { x: -2, y: 0, width: 56, height: 56 }));
   const icon = s('svg', { class: 'row-press', viewBox: '0 0 52 52', 'aria-hidden': 'true' }, clip, s('g', { 'clip-path': `url(#clip${it.id})` }, plate, text));
   const name = h('span', { class: 'row-name' }, breakable(it.file.zipPath || it.file.name)), state = h('span', { class: 'row-status' });
-  const before = h('s'), after = h('b'), size = h('span', { class: 'row-size' }, before, after);
+  const before = h('s'), after = h('b'), less = h('i'), size = h('span', { class: 'row-size' }, before, after, less);
   const main = h('button', { class: 'row-main', type: 'button', onclick: () => select(narrow.matches && session.selected === it.id ? null : it.id) }, icon, name, size, state);
   const x = h('button', { class: 'row-x', type: 'button', onclick: () => removeItem(it) }, s('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' }, s('path', { d: 'M2 2l10 10M12 2L2 12' })));
   const li = h('li', { class: 'row' }, main, x);
-  return { li, main, x, text, plate, before, after, state };
+  return { li, main, x, text, plate, before, after, less, state };
 }
 
 function paint(it) {
@@ -38,6 +38,9 @@ function paint(it) {
   setText(r.state, text);
   const changed = st === 'done' && it.res.zone !== 'original';
   setText(r.before, changed ? fmt(it.orig) : ''); setText(r.after, fmt(changed ? size : it.orig));
+  /* Con un solo archivo, el ahorro ya se lee en la prensa. */
+  const n = changed && session.items.length > 1 ? saved(size, it.orig) : 0;
+  setText(r.less, n ? t('size.less', { n }) : '');
   r.main.setAttribute(narrow.matches ? 'aria-expanded' : 'aria-pressed', String(session.selected === it.id));
   r.main.removeAttribute(narrow.matches ? 'aria-pressed' : 'aria-expanded');
   r.x.setAttribute('aria-label', t('act.removeName', { name: it.file.name }));

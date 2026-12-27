@@ -10,7 +10,7 @@ const SHELL = [
   'js/core/zip.js', 'js/examples.js', 'js/i18n.js', 'js/lib/dom.js', 'js/lib/format.js', 'js/locales/en.js',
   'js/locales/es.js', 'js/main.js', 'js/session.js', 'js/settings.js', 'js/ui/compare.js', 'js/ui/describe.js',
   'js/ui/dock.js', 'js/ui/download.js', 'js/ui/drop.js', 'js/ui/limits.js', 'js/ui/list.js',
-  'js/ui/preview-source.js', 'js/ui/viewer.js', 'js/workers/ocr.worker.js',
+  'js/ui/preview-source.js', 'js/ui/readout.js', 'js/ui/viewer.js', 'js/workers/ocr.worker.js',
 ];
 /* No cambian sin cambiar CACHE: se sirven de la copia guardada. */
 const isStatic = url => /\/(vendor|assets)\//.test(url.pathname);

@@ -39,8 +39,10 @@ function warnings(T) {
 
 function summary() {
   const T = totals(), n = session.items.length, less = saved(T.after, T.before);
-  const p = h('p', { class: 'dock-text' }, h('span', { class: 'dock-sum' }, less ? [fmt(T.before), ` ${t('dock.to')} `, h('b', {}, fmt(T.after))] : h('b', {}, fmt(T.after))), h('small', {}, [t('dock.files', { n: T.files }), less && t('dock.saved', { n: less })].filter(Boolean).join(', ')), warnings(T).map(w => h('small', {}, w)));
-  const ready = T.ready, label = zipOn() ? t('act.downloadZip') : ready === 1 && T.files === 1 ? t('act.download') : t('act.downloadAll', { n: T.files - (n - ready) });
+  const p = h('p', { class: 'dock-text' }, h('span', { class: 'dock-sum' }, h('b', {}, fmt(T.after))), h('small', {}, [t('dock.files', { n: T.files }), less && t('dock.saved', { n: less })].filter(Boolean).join(', ')), warnings(T).map(w => h('small', {}, w)));
+  /* Los que han fallado no cuentan en T.files; los firmados sin decidir sí, pero no se descargan. */
+  const ready = T.ready, failed = session.items.filter(i => i.err).length, count = T.files - (n - failed - ready);
+  const label = zipOn() ? t('act.downloadZip') : count === 1 ? t('act.download') : t('act.downloadAll', { n: count });
   return [p, h('div', { class: 'dock-actions' },
     ready > 0 && btn('download', label, () => download(n === 1 ? session.items[0] : null)),
     canMerge() && link('merge', t('act.merge'), mergeAll), link('clear', t('act.clear'), clearAll))];

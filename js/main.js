@@ -6,6 +6,7 @@ import { refresh, session } from './session.js';
 import { drawLimits, initLimits } from './ui/limits.js';
 import { initDock } from './ui/dock.js';
 import { initDrop } from './ui/drop.js';
+import { initReadout } from './ui/readout.js';
 import { initList } from './ui/list.js';
 import { initViewer } from './ui/viewer.js';
 
@@ -14,6 +15,7 @@ initLang();
 initLimits();
 initList();
 initViewer();
+initReadout();
 initDock();
 initDrop();
 
