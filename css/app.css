@@ -181,7 +181,7 @@ main{flex:1}
 .dock.deciding :focus-visible{outline-color:#0D4A3E}
 .dock.deciding small{color:inherit}
 
-.toast{position:fixed;left:50%;bottom:calc(var(--dock,0px) + 16px);z-index:4;display:flex;align-items:center;gap:16px;max-width:min(92vw,620px);padding:12px 20px;border-radius:24px;background:var(--ink);color:var(--bench);transform:translateX(-50%);overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:calc(var(--dock,0px) + 16px);z-index:4;display:flex;align-items:center;gap:16px;width:max-content;max-width:min(92vw,620px);padding:12px 20px;border-radius:24px;background:var(--ink);color:var(--bench);transform:translateX(-50%);overflow-wrap:anywhere}
 .toast .link{color:var(--clay);white-space:nowrap}
 @media (prefers-color-scheme:dark){.toast .link{color:#A01B55}}
 
