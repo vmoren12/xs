@@ -1,6 +1,6 @@
 /* Sin conexión: guarda la página al instalarse y cada componente pesado la primera vez que se usa.
    Los archivos del usuario nunca pasan por aquí: no viajan por la red. */
-const CACHE = 'plaf-2';
+const CACHE = 'plaf-3';
 const SHELL = [
   './', 'manifest.webmanifest', 'css/base.css', 'css/app.css',
   'assets/brand/icon.svg', 'assets/fonts/archivo-var.woff2', 'assets/fonts/martian-mono-var.woff2',
