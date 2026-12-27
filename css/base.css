@@ -1,0 +1,60 @@
+/* Identidad: una prensa. Verde de máquina para lo que aprieta, rosa plastilina para lo que se deja aplastar. */
+@font-face{font-family:"Anybody";src:url(../assets/fonts/anybody-var.woff2) format("woff2");font-weight:500 900;font-stretch:75% 150%;font-display:swap}
+@font-face{font-family:"Archivo";src:url(../assets/fonts/archivo-var.woff2) format("woff2");font-weight:400 700;font-display:swap}
+
+:root{
+  --enamel:#0D4A3E;        /* la prensa */
+  --enamel-deep:#093830;
+  --on-enamel:#E9F2ED;
+  --on-enamel-soft:#A9C9BE;
+  --clay:#FF93BC;          /* lo que se aplasta */
+  --clay-deep:#F0659C;
+  --on-clay:#3A0A20;
+  --bench:#E1EAE5;         /* el banco de trabajo */
+  --paper:#F9FCFA;
+  --ink:#0B2B25;
+  --muted:#48645C;
+  --line:#BFD0C8;
+  --act:#0D4A3E;
+  --on-act:#E9F2ED;
+  --warn:#8A5A00;
+  --warn-soft:#F1D58A;
+  --bad:#A8231B;
+  --bad-soft:#F2B8AE;
+  --good-soft:#9FCDBB;
+  --display:"Anybody","Arial Black",sans-serif;
+  --body:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --squash:cubic-bezier(.5,-.1,.2,1.25);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --enamel:#0F5546;--enamel-deep:#0B4337;--bench:#07211C;--paper:#0D2F28;--ink:#E4F0EA;--muted:#9FBAB0;--line:#24493F;
+    --act:#FF93BC;--on-act:#3A0A20;--warn:#F0C25A;--warn-soft:#7A5A14;--bad:#FF9C8E;--bad-soft:#7C2E26;--good-soft:#2B7360;
+    color-scheme:dark;
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bench);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p,ul,dl,dd,fieldset{margin:0;padding:0;border:0;min-width:0}
+ul{list-style:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--clay-deep);outline-offset:2px;border-radius:6px}
+.wrap{width:100%;max-width:1240px;margin-inline:auto;padding-inline:max(24px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-right))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Botones: se aplastan al pulsarlos */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px 7px;border:0;border-radius:22px;background:var(--act);color:var(--on-act);font:700 15px/1.15 var(--display);font-stretch:105%;text-align:center;transition:transform .12s,background-color .15s}
+.btn:active,.chip:active label,.scope label:active{transform:scale(1.03,.84)}
+.btn.soft{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.link{padding:6px 2px;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.22em;text-align:left}
+.link:hover{text-decoration-color:var(--clay-deep)}
+
+@media (max-width:640px){.wrap{padding-inline:16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-iteration-count:1 !important}}

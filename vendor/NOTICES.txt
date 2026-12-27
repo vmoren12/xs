@@ -1,0 +1,56 @@
+Plaf / Componentes de terceros / Third-party components
+
+Plaf se distribuye con licencia MIT (LICENSE.txt). Estos componentes conservan
+su propia licencia y se incluyen sin modificar, salvo que se indique. Cada uno está en
+un archivo aparte que se puede sustituir por otra versión compatible.
+
+Plaf is released under the MIT licence (LICENSE.txt). These components keep
+their own licences and are included unmodified unless noted, each in its own
+replaceable file.
+
+pdf.js 4.10.38
+  vendor/pdfjs/pdf.js, vendor/pdfjs/pdf.worker.js
+  Mozilla Foundation. Apache-2.0: licenses/apache-2.0.txt
+  https://github.com/mozilla/pdf.js
+
+pdf-lib 1.17.1
+  vendor/pdf-lib/
+  Andrew Dillon. MIT: licenses/pdf-lib-mit.txt
+  https://github.com/Hopding/pdf-lib
+
+JSZip 3.10.1
+  vendor/jszip/
+  Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso.
+  MIT: licenses/jszip-mit.txt
+  https://github.com/Stuk/jszip
+
+lamejs 1.2.7
+  vendor/lamejs/
+  Zhu Ying Yu, a partir de LAME / based on LAME (The LAME Project).
+  LGPL-3.0: licenses/lgpl-3.0.txt, licenses/gpl-3.0.txt
+  https://github.com/zhuker/lamejs
+
+Tesseract OCR, tesseract.js-core 7.0.0
+  vendor/tesseract/tesseract-core.js, vendor/tesseract/tesseract-core.wasm.gz
+  Google Inc., colaboradores de Tesseract / Tesseract contributors, naptha.
+  Apache-2.0: licenses/apache-2.0.txt
+  Incluye / includes Leptonica. BSD-2-Clause: licenses/leptonica-bsd-2.txt
+  https://github.com/naptha/tesseract.js-core
+
+Datos de idioma de Tesseract / Tesseract language data (spa, cat, eng)
+  vendor/tesseract/*.traineddata.gz
+  Apache-2.0: licenses/apache-2.0.txt
+  https://github.com/tesseract-ocr/tessdata_fast
+
+Tipografías para dibujar PDF / Fonts used to render PDFs
+  vendor/pdfjs/standard_fonts/Foxit*.pfb
+  PDFium Authors. BSD-3-Clause: licenses/foxit-fonts-bsd-3.txt
+  vendor/pdfjs/standard_fonts/LiberationSans-*.ttf
+  Google, Red Hat. OFL-1.1: licenses/liberation-fonts-ofl-1.1.txt
+
+Tipografías de la interfaz / Interface fonts
+  assets/fonts/anybody-var.woff2
+  The Anybody Project Authors. OFL-1.1: ../assets/fonts/anybody-OFL.txt
+  assets/fonts/archivo-var.woff2
+  The Archivo Project Authors. OFL-1.1: ../assets/fonts/archivo-OFL.txt
+  Subconjuntos de los originales / subsets of the originals.

@@ -1,0 +1,113 @@
+/* Placa superior: tamaño máximo, a qué se aplica y ajustes secundarios. */
+import { MAX_LIMIT, MIN_LIMIT, OCR_LANGS, PRESETS } from '../config.js';
+import { t } from '../i18n.js';
+import { $, h, setText } from '../lib/dom.js';
+import { fmtLimit, parseNumber, plainNumber } from '../lib/format.js';
+import { activeExtras, ocrLangs, setSettings, settings } from '../settings.js';
+import { onChange, session, update } from '../session.js';
+
+let customOpen = false;
+
+function change(patch, delay = 120) {
+  setSettings(patch);
+  sync();
+  if (session.items.length) update(delay);
+}
+
+/* ---------- Tamaño ---------- */
+function drawChips() {
+  const box = $('#chips'), legend = $('legend', box);
+  box.replaceChildren(legend, ...PRESETS.map(v => h('span', { class: 'chip' },
+    h('input', { type: 'radio', name: 'limit', id: `s${v}`, value: String(v), onchange: () => { customOpen = false; change({ limit: v }); } }),
+    h('label', { for: `s${v}` }, fmtLimit(v)))),
+  h('span', { class: 'chip' },
+    h('input', { type: 'radio', name: 'limit', id: 'sOther', value: 'other', onchange: () => { customOpen = true; sync(); $('#customValue').focus(); $('#customValue').select(); } }),
+    h('label', { for: 'sOther' }, t('limit.other'))));
+}
+function readCustom() {
+  const v = parseNumber($('#customValue').value), b = Math.round(v * Number($('#customUnit').value));
+  if (!v) return;
+  if (b < MIN_LIMIT) { $('#customValue').setCustomValidity(t('limit.min')); $('#customValue').reportValidity(); return; }
+  $('#customValue').setCustomValidity('');
+  change({ limit: Math.min(MAX_LIMIT, b) }, 600);
+}
+
+/** El titular se aplasta con el límite: cuanto menos se pide, más ancho y más bajo. */
+function squashTitle() {
+  const k = Math.max(0, Math.min(1, (Math.log10(settings.limit) - 5.3) / 1.7)), n = $('#under');
+  setText(n, t('limit.under', { b: settings.limit }));
+  n.style.setProperty('--wide', `${Math.round(140 - 50 * k)}%`);
+  n.style.setProperty('--ems', (n.textContent.length * .0066 * (140 - 50 * k)).toFixed(2));
+  n.style.setProperty('--tall', (.72 + .33 * k).toFixed(3));
+}
+
+function drawScope() {
+  const box = $('#scope'), legend = $('legend', box);
+  box.replaceChildren(legend, ...['each', 'total', 'zip'].map(v => h('span', {},
+    h('input', { type: 'radio', name: 'scope', id: `scope-${v}`, value: v, onchange: () => change({ scope: v }) }),
+    h('label', { for: `scope-${v}` }, t('scope.' + v)))));
+}
+
+/* ---------- Ajustes ---------- */
+const refs = {};
+function toggle(key, label, hint) {
+  refs[key] = h('input', { type: 'checkbox', onchange: e => change({ [key]: e.target.checked }) });
+  return h('label', { class: 'opt switch' }, h('span', {}, t(label), hint && h('small', {}, t(hint))), refs[key], h('i', { 'aria-hidden': 'true' }));
+}
+function count(key, label, min, max) {
+  refs[key] = h('input', { type: 'text', inputmode: 'numeric', id: `opt-${key}`, placeholder: t('opt.none'), autocomplete: 'off', onchange: e => {
+    const v = Math.round(parseNumber(e.target.value));
+    change({ [key]: v ? Math.max(min, Math.min(max, v)) : null });
+  } });
+  return h('div', { class: 'opt' }, h('label', { for: `opt-${key}` }, t(label)), h('div', { class: 'field count' }, refs[key]));
+}
+function drawSettings() {
+  refs.other = h('input', { type: 'text', inputmode: 'decimal', id: 'opt-other', placeholder: t('opt.none'), autocomplete: 'off', onchange: e => {
+    const v = parseNumber(e.target.value);
+    change({ other: v ? Math.max(MIN_LIMIT, Math.min(MAX_LIMIT, Math.round(v * 1e6))) : null });
+  } });
+  refs.otherLabel = h('label', { for: 'opt-other' });
+  refs.otherRow = h('div', { class: 'opt' }, refs.otherLabel, h('div', { class: 'field count' }, refs.other, h('span', {}, 'MB')));
+  refs.langs = h('div', { class: 'pickables', role: 'group', 'aria-label': t('opt.ocrLangs') }, OCR_LANGS.map(l => h('span', { class: 'pickable' },
+    h('input', { type: 'checkbox', id: `ocr-${l}`, value: l, onchange: () => {
+      const on = OCR_LANGS.filter(x => document.getElementById(`ocr-${x}`).checked);
+      change({ ocrLangs: on.length ? on : null });
+    } }),
+    h('label', { for: `ocr-${l}` }, t('lang.' + l)))));
+  $('#settingsBody').replaceChildren(
+    h('div', {}, refs.otherRow, count('maxFiles', 'opt.maxFiles', 1, 999), toggle('plainNames', 'opt.plain'), count('maxName', 'opt.maxName', 12, 255)),
+    h('div', {}, toggle('ocr', 'opt.ocr', 'opt.ocrHint'), refs.langs, toggle('pdfa', 'opt.pdfa', 'opt.pdfaHint')));
+}
+
+const put = (input, value) => { if (document.activeElement !== input) input.value = value; };
+export function sync() {
+  const preset = PRESETS.includes(settings.limit), custom = customOpen || !preset;
+  document.getElementById(custom ? 'sOther' : `s${settings.limit}`).checked = true;
+  $('#custom').hidden = !custom;
+  if (document.activeElement !== $('#customValue') && document.activeElement !== $('#customUnit')) {
+    const mb = settings.limit >= 1e6;
+    $('#customUnit').value = mb ? '1000000' : '1000';
+    $('#customValue').value = plainNumber(settings.limit / (mb ? 1e6 : 1e3));
+  }
+  document.getElementById(`scope-${settings.scope}`).checked = true;
+  squashTitle();
+  refs.otherRow.hidden = settings.scope === 'zip';
+  setText(refs.otherLabel, t(settings.scope === 'total' ? 'opt.otherEach' : 'opt.otherTotal'));
+  put(refs.other, settings.other ? plainNumber(settings.other / 1e6) : '');
+  put(refs.maxFiles, settings.maxFiles || ''); put(refs.maxName, settings.maxName || '');
+  for (const k of ['ocr', 'pdfa', 'plainNames']) refs[k].checked = settings[k];
+  refs.langs.hidden = !settings.ocr;
+  for (const l of OCR_LANGS) $(`#ocr-${l}`).checked = ocrLangs().includes(l);
+  const n = activeExtras();
+  $('#optCount').hidden = !n; setText($('#optCount'), t('opt.active', { n }));
+}
+
+export function drawLimits() { drawChips(); drawScope(); drawSettings(); sync(); }
+
+export function initLimits() {
+  drawLimits();
+  $('#customValue').addEventListener('input', readCustom);
+  $('#customUnit').addEventListener('change', readCustom);
+  let scope = settings.scope;
+  onChange(() => { if (settings.scope !== scope) { scope = settings.scope; sync(); } });
+}

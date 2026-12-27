@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Los archivos no pueden salir de aquí: la página solo puede conectarse a su propio servidor, para cargar sus componentes. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Plaf: comprime PDF, fotos y documentos sin subirlos a internet</title>
+  <meta name="description" content="Elige cuánto debe pesar cada archivo y mira cómo queda antes de descargarlo. PDF, fotos, Word, Excel, PowerPoint, EPUB y ZIP, con OCR y PDF/A. Todo ocurre en tu navegador.">
+  <meta name="author" content="Víctor Mariano Moreno de la Torre">
+  <meta name="theme-color" content="#0D4A3E">
+  <link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/brand/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/brand/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/fonts/anybody-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="platen">
+    <div class="wrap">
+      <div class="top">
+        <svg class="logo" viewBox="0 3 446 203" role="img" aria-label="Plaf"><path d="M0 204.4L42.6 204.4L42.6 58.3L32.5 41.1L0 41.1ZM75 160.6Q100.1 160.6 108.6 143Q117 125.4 117 100.3Q117 75.1 108.6 57.6Q100.1 40.2 75 40.2Q54.9 40.2 39.1 49.6Q23.2 58.9 23.2 73.7L42.6 90.2Q42.6 80.1 47.6 74.9Q52.5 69.6 59.2 69.6Q66.8 69.6 70.5 74.8Q74.1 80 74.1 100.4Q74.1 121.3 70.5 126.4Q66.8 131.5 59.2 131.5Q52.5 131.5 47.6 126.3Q42.6 121.1 42.6 110.5L23.2 127.3Q23.2 142.1 39.1 151.4Q54.9 160.6 75 160.6ZM124 160L166.6 160L166.6 3L124 3ZM377.2 160L419.8 160L419.8 70.3L445.7 70.3L445.7 41.1L419.8 41.1L419.8 39.6Q419.8 34.3 424.4 32.4Q428.9 30.6 442.5 30.6L445.6 30.6L445.6 2.2L440 2.2Q408.9 2.2 393.1 11.3Q377.2 20.4 377.2 39.5L377.2 41.1L356.6 41.1L356.6 70.3L377.2 70.3Z"/><path class="logo-press" d="M241.6 3h40V90H345.6q5 0 5 5v8q0 5-5 5H177.6q-5 0-5-5v-8q0-5 5-5H241.6Z"/><path class="logo-a" d="M242.7 161Q251.9 161 260.5 160.5Q269.1 159.9 276.5 158.9Q284 158 289.7 156.7Q295.3 155.4 298.4 153.8L301.4 160.3L346.5 160.3L348.6 131.9Q346.9 125 335.7 120.4Q324.5 115.7 305.8 113.4Q287.5 111 261.8 111Q250.7 111 238.7 111.6Q226.7 112.2 215.5 113.3Q204.2 114.4 195.1 115.9Q185.8 117.5 180.9 119.4L227.1 128.7Q230 127.5 235.6 126.7Q241.1 125.8 248.2 125.4Q255.3 124.9 262.2 124.9Q272.5 124.9 279.9 125.5Q287.4 126.1 291.5 127.1Q295.7 128.2 295.8 129.8L295.9 130.1L246.5 130.1Q229 130.1 215.4 131.1Q201.8 132 192.5 133.9Q183.2 135.8 178.4 138.6Q173.7 141.4 173.8 145.2Q174.1 149.1 179.1 152.1Q184.1 155 193.2 157Q202.3 159 214.7 160Q227 161 242.7 161ZM251.4 148.1Q245.7 148.1 241.2 147.9Q236.7 147.6 233.5 147.2Q230.3 146.8 228.7 146.2Q227.1 145.5 227 144.6Q227 143.7 228.5 143Q229.9 142.3 232.8 142Q235.7 141.6 240.4 141.4Q245.1 141.2 251.5 141.2L295.1 141.2L295.1 142.3Q291.4 143.9 284.4 145.3Q277.3 146.6 268.7 147.3Q260 148.1 251.4 148.1Z"/></svg>
+        <div class="lang" id="lang" role="group" data-t-label="lang.label">
+          <button type="button" data-lang="es" lang="es" aria-label="Español">ESP</button>
+          <button type="button" data-lang="en" lang="en" aria-label="English">ENG</button>
+        </div>
+      </div>
+      <div class="limit">
+        <h1 class="under" id="under" aria-live="polite">Menos de 2 MB</h1>
+        <div class="controls">
+          <fieldset class="scope" id="scope"><legend class="sr" data-t="limit.scope">A qué se aplica el límite</legend></fieldset>
+          <div class="sizes">
+            <fieldset class="chips" id="chips"><legend class="sr" data-t="limit.sizes">Tamaño máximo</legend></fieldset>
+            <div class="custom" id="custom" hidden>
+              <input id="customValue" type="text" inputmode="decimal" autocomplete="off" data-t-label="limit.value" aria-label="Otro tamaño máximo">
+              <select id="customUnit" data-t-label="limit.unit" aria-label="Unidad"><option value="1000">KB</option><option value="1000000" selected>MB</option></select>
+            </div>
+          </div>
+          <details class="settings" id="settings">
+            <summary><span data-t="opt.title">Más ajustes</span><b id="optCount" hidden></b></summary>
+            <div class="settings-body" id="settingsBody"></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="clay" id="drop">
+      <button class="clay-main" id="pick" type="button">
+        <b class="clay-title with-mouse" data-t="drop.title">Suelta aquí tus archivos</b>
+        <b class="clay-title with-touch" data-t="drop.touch">Elige tus archivos</b>
+        <b class="clay-more" data-t="drop.more">Añadir archivos</b>
+        <span class="clay-kinds" data-t="drop.kinds">PDF, fotos, Word, Excel, PowerPoint, EPUB o ZIP</span>
+      </button>
+      <input id="fileInput" type="file" multiple hidden>
+    </section>
+    <div class="intro" id="intro">
+      <p data-t="drop.private">Se comprimen en tu navegador. No se suben a ningún sitio.</p>
+      <p><span data-t="drop.try">Prueba con un ejemplo:</span>
+        <button class="link" type="button" data-example="pdf" data-t="drop.tryPdf">PDF escaneado</button>
+        <button class="link" type="button" data-example="photo" data-t="drop.tryPhoto">foto</button></p>
+    </div>
+
+    <div class="work" id="work" hidden>
+      <section class="list-col" data-t-label="list.label" aria-label="Archivos"><ul class="list" id="list"></ul></section>
+      <aside class="view-col" id="viewCol" data-t-label="view.label" aria-label="Vista previa"><div class="viewer" id="viewer"></div></aside>
+    </div>
+  </main>
+
+  <footer class="foot wrap">
+    <span>Víctor Mariano Moreno de la Torre, 2026</span>
+    <a href="LICENSE.txt" data-t="foot.license">Software libre con licencia MIT</a>
+    <a href="vendor/NOTICES.txt" data-t="foot.credits">Componentes de terceros</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="dock" id="dock" hidden></div>
+</body>
+</html>

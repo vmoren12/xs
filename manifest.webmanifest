@@ -1,0 +1,17 @@
+{
+  "name": "Plaf",
+  "short_name": "Plaf",
+  "description": "Comprime PDF, fotos y documentos en tu navegador. / Compress PDFs, photos and documents in your browser.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0D4A3E",
+  "theme_color": "#0D4A3E",
+  "icons": [
+    { "src": "assets/brand/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "assets/brand/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "assets/brand/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "assets/brand/icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}
