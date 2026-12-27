@@ -1,9 +1,9 @@
 /* Sin conexión: guarda la página al instalarse y cada componente pesado la primera vez que se usa.
    Los archivos del usuario nunca pasan por aquí: no viajan por la red. */
-const CACHE = 'plaf-1';
+const CACHE = 'plaf-2';
 const SHELL = [
   './', 'manifest.webmanifest', 'css/base.css', 'css/app.css',
-  'assets/brand/icon.svg', 'assets/fonts/anybody-var.woff2', 'assets/fonts/archivo-var.woff2',
+  'assets/brand/icon.svg', 'assets/fonts/archivo-var.woff2', 'assets/fonts/martian-mono-var.woff2',
   'js/config.js', 'js/core/device.js', 'js/core/engine.js', 'js/core/filetypes.js', 'js/core/images.js',
   'js/core/ocr.js', 'js/core/office.js', 'js/core/pdf-check.js', 'js/core/pdf-extras.js',
   'js/core/pdf-merge.js', 'js/core/pdf-split.js', 'js/core/pdf.js', 'js/core/pdfa.js', 'js/core/vendor.js',

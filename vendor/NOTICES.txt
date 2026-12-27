@@ -49,8 +49,8 @@ Tipografías para dibujar PDF / Fonts used to render PDFs
   Google, Red Hat. OFL-1.1: licenses/liberation-fonts-ofl-1.1.txt
 
 Tipografías de la interfaz / Interface fonts
-  assets/fonts/anybody-var.woff2
-  The Anybody Project Authors. OFL-1.1: ../assets/fonts/anybody-OFL.txt
   assets/fonts/archivo-var.woff2
   The Archivo Project Authors. OFL-1.1: ../assets/fonts/archivo-OFL.txt
+  assets/fonts/martian-mono-var.woff2
+  The Martian Mono Project Authors. OFL-1.1: ../assets/fonts/martian-mono-OFL.txt
   Subconjuntos de los originales / subsets of the originals.

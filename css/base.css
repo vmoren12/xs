@@ -1,36 +1,34 @@
-/* Identidad: una prensa. Verde de máquina para lo que aprieta, rosa plastilina para lo que se deja aplastar. */
-@font-face{font-family:"Anybody";src:url(../assets/fonts/anybody-var.woff2) format("woff2");font-weight:500 900;font-stretch:75% 150%;font-display:swap}
-@font-face{font-family:"Archivo";src:url(../assets/fonts/archivo-var.woff2) format("woff2");font-weight:400 700;font-display:swap}
+/* Identidad: una prensa de taller. Chapa clara, tinta negra, acero y naranja de seguridad. */
+@font-face{font-family:"Archivo";src:url(../assets/fonts/archivo-var.woff2) format("woff2");font-weight:400 900;font-stretch:100% 125%;font-display:swap}
+@font-face{font-family:"Martian Mono";src:url(../assets/fonts/martian-mono-var.woff2) format("woff2");font-weight:400 800;font-display:swap}
 
 :root{
-  --enamel:#0D4A3E;        /* la prensa */
-  --enamel-deep:#093830;
-  --on-enamel:#E9F2ED;
-  --on-enamel-soft:#A9C9BE;
-  --clay:#FF93BC;          /* lo que se aplasta */
-  --clay-deep:#F0659C;
-  --on-clay:#3A0A20;
-  --bench:#E1EAE5;         /* el banco de trabajo */
-  --paper:#F9FCFA;
-  --ink:#0B2B25;
-  --muted:#48645C;
-  --line:#BFD0C8;
-  --act:#0D4A3E;
-  --on-act:#E9F2ED;
-  --warn:#8A5A00;
-  --warn-soft:#F1D58A;
-  --bad:#A8231B;
-  --bad-soft:#F2B8AE;
-  --good-soft:#9FCDBB;
-  --display:"Anybody","Arial Black",sans-serif;
+  --bg:#E6E6E1;
+  --panel:#F5F5F1;
+  --ink:#1B1C1E;
+  --muted:#5C5F62;
+  --line:#C4C5BF;
+  --steel:#A8ACAF;
+  --accent:#EA5A12;        /* lo que se pulsa o está elegido */
+  --on-accent:#1A0B03;
+  --ok:#2B8752;
+  --warn:#B98000;
+  --bad:#C3361E;
+  --ok-text:#1E7042;       /* los mismos tonos, legibles como letra pequeña */
+  --warn-text:#805700;
+  --bad-text:#B02D17;
+  --on-ink-accent:#FF7A38;
   --body:"Archivo","Helvetica Neue",Arial,sans-serif;
-  --squash:cubic-bezier(.5,-.1,.2,1.25);
+  --mono:"Martian Mono",ui-monospace,Consolas,monospace; /* cifras y rótulos de máquina */
+  --hazard:repeating-linear-gradient(-45deg,var(--accent) 0 6px,var(--ink) 6px 12px);
+  --press-ease:cubic-bezier(.5,0,.2,1);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --enamel:#0F5546;--enamel-deep:#0B4337;--bench:#07211C;--paper:#0D2F28;--ink:#E4F0EA;--muted:#9FBAB0;--line:#24493F;
-    --act:#FF93BC;--on-act:#3A0A20;--warn:#F0C25A;--warn-soft:#7A5A14;--bad:#FF9C8E;--bad-soft:#7C2E26;--good-soft:#2B7360;
+    --bg:#151617;--panel:#1F2022;--ink:#E7E7E2;--muted:#9B9EA1;--line:#37393C;--steel:#5B5F63;
+    --accent:#FF6B22;--ok:#4DB479;--warn:#E2A720;--bad:#F0583D;
+    --ok-text:#5CC288;--warn-text:#E2A720;--bad-text:#FF7A61;--on-ink-accent:#A63C05;
     color-scheme:dark;
   }
 }
@@ -38,23 +36,23 @@
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none !important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bench);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,p,ul,dl,dd,fieldset{margin:0;padding:0;border:0;min-width:0}
 ul{list-style:none}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-a{color:inherit;text-underline-offset:.2em}
-:focus-visible{outline:3px solid var(--clay-deep);outline-offset:2px;border-radius:6px}
-.wrap{width:100%;max-width:1240px;margin-inline:auto;padding-inline:max(24px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-right))}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{width:100%;max-width:1228px;margin-inline:auto;padding-inline:max(24px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-right))}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* Botones: se aplastan al pulsarlos */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px 7px;border:0;border-radius:22px;background:var(--act);color:var(--on-act);font:700 15px/1.15 var(--display);font-stretch:105%;text-align:center;transition:transform .12s,background-color .15s}
-.btn:active,.chip:active label,.scope label:active{transform:scale(1.03,.84)}
-.btn.soft{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
-.btn:disabled{opacity:.45;cursor:default;transform:none}
-.link{padding:6px 2px;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.22em;text-align:left}
-.link:hover{text-decoration-color:var(--clay-deep)}
+/* Botones: teclas con canto, que se hunden al pulsarlas */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:2px solid var(--ink);border-radius:4px;background:var(--accent);color:var(--on-accent);font-weight:650;font-size:15px;line-height:1.15;text-align:center;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn.soft{background:var(--panel);color:var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.link{padding:6px 2px;border:0;background:none;color:inherit;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-align:left}
+@media (hover:hover){.link:hover{text-decoration-color:var(--accent);text-decoration-thickness:2px}}
 
 @media (max-width:640px){.wrap{padding-inline:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-iteration-count:1 !important}}

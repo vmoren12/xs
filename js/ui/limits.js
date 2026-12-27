@@ -32,13 +32,11 @@ function readCustom() {
   change({ limit: Math.min(MAX_LIMIT, b) }, 600);
 }
 
-/** El titular se aplasta con el límite: cuanto menos se pide, más ancho y más bajo. */
-function squashTitle() {
-  const k = Math.max(0, Math.min(1, (Math.log10(settings.limit) - 5.3) / 1.7)), n = $('#under');
-  setText(n, t('limit.under', { b: settings.limit }));
-  n.style.setProperty('--wide', `${Math.round(140 - 50 * k)}%`);
-  n.style.setProperty('--ems', (n.textContent.length * .0066 * (140 - 50 * k)).toFixed(2));
-  n.style.setProperty('--tall', (.72 + .33 * k).toFixed(3));
+/** Escribe el límite y baja la prensa de la zona de carga: cuanto menos se pide, más baja. */
+function lowerPress() {
+  const k = Math.max(0, Math.min(1, (Math.log10(settings.limit) - 5.3) / 1.7));
+  setText($('#under'), t('limit.under', { b: settings.limit }));
+  $('#drop').style.setProperty('--press', (1 - k).toFixed(3));
 }
 
 function drawScope() {
@@ -90,7 +88,7 @@ export function sync() {
     $('#customValue').value = plainNumber(settings.limit / (mb ? 1e6 : 1e3));
   }
   document.getElementById(`scope-${settings.scope}`).checked = true;
-  squashTitle();
+  lowerPress();
   refs.otherRow.hidden = settings.scope === 'zip';
   setText(refs.otherLabel, t(settings.scope === 'total' ? 'opt.otherEach' : 'opt.otherTotal'));
   put(refs.other, settings.other ? plainNumber(settings.other / 1e6) : '');
