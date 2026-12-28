@@ -37,14 +37,16 @@
         <h2 class="under" id="under" aria-live="polite">Menos de 2 MB</h2>
         <div class="controls">
           <fieldset class="scope" id="scope"><legend class="sr" data-t="limit.scope">A qué se aplica el límite</legend></fieldset>
-          <div class="sizes">
-            <fieldset class="chips" id="chips"><legend class="sr" data-t="limit.sizes">Tamaño máximo</legend></fieldset>
-            <div class="custom" id="custom" hidden>
-              <input id="customValue" type="text" inputmode="decimal" autocomplete="off" data-t-label="limit.value" aria-label="Otro tamaño máximo">
-              <select id="customUnit" data-t-label="limit.unit" aria-label="Unidad"><option value="1000">KB</option><option value="1000000" selected>MB</option></select>
+          <div class="choose">
+            <div class="sizes">
+              <fieldset class="chips" id="chips"><legend class="sr" data-t="limit.sizes">Tamaño máximo</legend></fieldset>
+              <div class="custom" id="custom" hidden>
+                <input id="customValue" type="text" inputmode="decimal" autocomplete="off" data-t-label="limit.value" aria-label="Otro tamaño máximo">
+                <select id="customUnit" data-t-label="limit.unit" aria-label="Unidad"><option value="1000">KB</option><option value="1000000" selected>MB</option></select>
+              </div>
             </div>
+            <button class="settings" id="settings" type="button" aria-expanded="false" aria-controls="settingsBody"><span data-t="opt.title">Más ajustes</span><b id="optCount" hidden></b></button>
           </div>
-          <button class="settings" id="settings" type="button" aria-expanded="false" aria-controls="settingsBody"><span data-t="opt.title">Más ajustes</span><b id="optCount" hidden></b></button>
           <div class="settings-body" id="settingsBody" hidden></div>
         </div>
       </div>

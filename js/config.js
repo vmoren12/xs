@@ -3,7 +3,7 @@
 /** Partes que se pueden encender o apagar sin borrar su código. */
 export const FEATURES = { audio: false };
 
-export const PRESETS = [2e5, 5e5, 1e6, 2e6, 5e6, 1e7];
+export const PRESETS = [5e5, 1e6, 2e6, 5e6];
 export const MIN_LIMIT = 2e4;
 export const MAX_LIMIT = 5e8;
 
