@@ -198,6 +198,8 @@ export const newcomers = () => session.items.filter(i => !i.go && !i.err);
 export const changed = () => going().length > 0 && settingsChanged([!session.items.some(i => i.split) && 'maxFiles', single() && 'scope', !(single() && !session.zipName) && 'zip']);
 /** Falta pulsar «Comprimir». */
 export const awaiting = () => session.stopped || newcomers().length > 0 || changed();
+/** Se está revisando o analizando por adelantado. */
+export const reading = it => !it.go && !it.err && !!(it.job || it.busy);
 /** El menor tamaño con el que se lee bien, según el análisis. */
 export const readable = it => Math.min(it.orig, up(Math.max(it.floor, it.textFloor)));
 /** Con lo que marcan los mandos, ¿caben todos sin tocarlos? */
@@ -257,7 +259,7 @@ async function study(stale) {
   for (let it; !stale() && !session.stopped && (it = next());) {
     try { const done = look(it); emit('busy', it); await done; }
     catch (e) { if (e !== STALE) console.warn(e); if (stale()) return; } // si de verdad falla, ya se dirá al comprimir
-    it.studied = true;
+    it.studied = true; emit('busy', it);
   }
 }
 async function step(it, message, stale, fn) {

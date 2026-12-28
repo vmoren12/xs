@@ -60,7 +60,7 @@ export default {
   'st.new': 'Sin comprimir.',
   'st.pages': p => `${pages(p.n)}.`,
   'st.signed': 'Está firmado.',
-  'st.study': 'Calculando hasta cuánto se puede reducir…',
+  'st.study': 'Calculando el mínimo legible…',
   'st.from': p => `Se ${p.img ? 've' : 'lee'} bien a partir de unos ${fmt(p.s)}.`,
   'st.below': p => `Con ${fmtLimit(p.b)} no se ${p.img ? 'vería' : 'leería'} bien. Lo mínimo son unos ${fmt(p.s)}.`,
   'st.kept': 'Ya cabe. No se ha tocado.',

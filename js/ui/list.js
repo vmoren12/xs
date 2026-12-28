@@ -2,7 +2,7 @@
 import { t } from '../i18n.js';
 import { $, h, s, setText } from '../lib/dom.js';
 import { extOf, fmt, saved } from '../lib/format.js';
-import { onChange, removeItem, select, selected, session, sizeOf, stateOf } from '../session.js';
+import { onChange, reading, removeItem, select, selected, session, sizeOf, stateOf } from '../session.js';
 import { status } from './describe.js';
 
 const rows = new Map();
@@ -35,7 +35,7 @@ function paint(it) {
   const k = settled ? Math.max(.3, Math.sqrt(Math.min(1, size / it.orig))) : 1, tall = FULL * k;
   r.text.style.transform = `translate(26px, ${FLOOR}px) scaleY(${(tall / 11.6).toFixed(3)})`;
   r.plate.style.transform = `translateY(${(FLOOR - tall).toFixed(1)}px)`;
-  r.li.className = `row${session.selected === it.id ? ' on' : ''}${st === 'busy' ? ' is-busy' : ''}`;
+  r.li.className = `row${session.selected === it.id ? ' on' : ''}${reading(it) ? ' is-reading' : st === 'busy' ? ' is-busy' : ''}`;
   r.state.className = `row-status tone-${tone}`;
   setText(r.state, text);
   const changed = st === 'done' && it.res.zone !== 'original';

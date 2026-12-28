@@ -56,7 +56,7 @@ export default {
   'st.new': 'Not compressed yet.',
   'st.pages': p => `${pages(p.n)}.`,
   'st.signed': 'It is signed.',
-  'st.study': 'Working out how far it can be reduced…',
+  'st.study': 'Finding the readable minimum…',
   'st.from': p => `${p.img ? 'Looks good' : 'Easy to read'} from about ${fmt(p.s)} up.`,
   'st.below': p => `At ${fmtLimit(p.b)} it would not ${p.img ? 'look good' : 'be easy to read'}. The minimum is about ${fmt(p.s)}.`,
   'st.kept': 'Already fits. Left untouched.',
