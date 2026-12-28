@@ -46,10 +46,12 @@ function drawLevels(it) {
       h('b', {}, fmt(size)), h('span', {}, t(l.label)), l.suggested && h('em', {}, t('lvl.suggested')));
   });
   const now = done && done.kind !== 'parts' ? done.outBytes : it.eff, out = h('output', {}, fmt(now));
+  let keys = false; // con el teclado, cada pulsación es un cambio: se espera a que pare
   const range = h('input', { class: 'range', type: 'range', min: '0', max: '1000', 'data-k': 'range', 'aria-label': t('lvl.slider'), 'aria-valuetext': fmt(now),
     style: { '--f': `${toPos(it, it.lo) / 10}%`, '--s': `${toPos(it, it.sf) / 10}%` },
     oninput: e => { const v = toSize(it, Number(e.target.value)); setText(out, fmt(v)); e.target.setAttribute('aria-valuetext', fmt(v)); },
-    onchange: e => choose(it, { kind: 'size', size: toSize(it, Number(e.target.value)) }) });
+    onkeydown: () => { keys = true; }, onpointerdown: () => { keys = false; },
+    onchange: e => choose(it, { kind: 'size', size: toSize(it, Number(e.target.value)) }, keys ? 600 : 0) });
   range.value = toPos(it, Math.max(it.mn, Math.min(it.top, now)));
   replaceKeepingFocus(parts.levels, cards.length > 0 && h('div', { class: 'level-row', role: 'group', 'aria-label': t('lvl.label') }, cards));
   replaceKeepingFocus(parts.fine,

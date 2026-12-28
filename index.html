@@ -41,10 +41,8 @@
               <select id="customUnit" data-t-label="limit.unit" aria-label="Unidad"><option value="1000">KB</option><option value="1000000" selected>MB</option></select>
             </div>
           </div>
-          <details class="settings" id="settings">
-            <summary><span data-t="opt.title">Más ajustes</span><b id="optCount" hidden></b></summary>
-            <div class="settings-body" id="settingsBody"></div>
-          </details>
+          <button class="settings" id="settings" type="button" aria-expanded="false" aria-controls="settingsBody"><span data-t="opt.title">Más ajustes</span><b id="optCount" hidden></b></button>
+          <div class="settings-body" id="settingsBody" hidden></div>
         </div>
       </div>
     </div>
@@ -76,10 +74,31 @@
 
   <footer class="foot wrap">
     <span>Víctor Mariano Moreno de la Torre, 2026</span>
+    <button type="button" id="aboutOpen" data-t="foot.about">Funciones y límites</button>
     <a href="LICENSE.txt" data-t="foot.license">Software libre con licencia MIT</a>
     <a href="vendor/NOTICES.txt" data-t="foot.credits">Componentes de terceros</a>
   </footer>
 
+  <dialog class="about" id="about" aria-labelledby="aboutTitle">
+    <div class="about-body">
+      <h2 id="aboutTitle" tabindex="-1" autofocus data-t="about.title">Plaf reduce archivos al tamaño que haga falta</h2>
+      <p data-t="about.lead">Funciona dentro del navegador, en este dispositivo. Los archivos no se envían a ningún servidor.</p>
+      <dl class="specs">
+        <div><dt data-t="about.formatsT">Formatos</dt><dd data-t="about.formats">PDF, JPG, PNG, WebP, Word, Excel, PowerPoint, OpenDocument, EPUB y ZIP.</dd></div>
+        <div><dt data-t="about.sizeT">Tamaño</dt><dd data-t="about.size">De 20 KB a 500 MB por archivo, en total o en un ZIP.</dd></div>
+        <div><dt data-t="about.qualityT">Calidad</dt><dd data-t="about.quality">Si con el tamaño pedido el documento no se leyera bien, se propone otro. Se puede aceptar o descartar, y comparar el resultado con el original antes de descargarlo.</dd></div>
+        <div><dt data-t="about.pdfT">PDF</dt><dd data-t="about.pdf">Unir, dividir, reconocer el texto de los escaneados (OCR) y guardar como PDF/A.</dd></div>
+      </dl>
+      <h3 data-t="about.limits">Límites</h3>
+      <dl class="specs">
+        <div><dt data-t="about.heavyT">Archivos pesados</dt><dd data-t="about.heavy">No hay un máximo fijo: depende de la memoria del dispositivo. En un ordenador, un PDF escaneado de 200 MB tarda alrededor de un minuto. En un móvil conviene no pasar de 40 MB.</dd></div>
+        <div><dt data-t="about.zipT">ZIP</dt><dd data-t="about.zip">Hasta 300 archivos y 1 GB una vez descomprimido.</dd></div>
+        <div><dt data-t="about.closedT">No admite</dt><dd data-t="about.closed">Archivos con contraseña ni formatos antiguos de Office (.doc, .xls, .ppt). Las fotos HEIC solo se abren en navegadores que las leen, como Safari.</dd></div>
+        <div><dt data-t="about.signedT">PDF firmados</dt><dd data-t="about.signed">Comprimirlos anula la firma: no se tocan sin confirmación.</dd></div>
+      </dl>
+    </div>
+    <div class="about-end"><button class="btn" type="button" id="aboutClose"></button></div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <div class="dock" id="dock" hidden></div>
 </body>

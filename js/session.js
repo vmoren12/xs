@@ -19,6 +19,8 @@ export const session = {
   selected: null,
   /** true mientras la cola trabaja. */
   working: false,
+  /** true mientras se abre un ZIP o se crea un ejemplo, antes de que haya archivos en la lista. */
+  opening: false,
   stopped: false,
   /** Total con el que se aceptó pasarse (accepted) o apretar por debajo de lo legible (hard). */
   accepted: 0,
@@ -31,7 +33,7 @@ export const session = {
   saved: true
 };
 
-let run = 0, seq = 0, timer = 0;
+let run = 0, seq = 0, timer = 0, batch = new Set(), reached = 0;
 const listeners = new Set();
 export const onChange = fn => listeners.add(fn);
 const emit = (what = 'all', item = null) => listeners.forEach(fn => fn(what, item));
@@ -164,6 +166,21 @@ export const result = it => stateOf(it) === 'done' ? it.res : null;
 export const sizeOf = it => it.err ? 0 : fresh(it) && !untouched(it) ? it.res.outBytes : Math.min(it.eff, it.orig);
 export const overLimit = it => { const r = result(it), P = eachCap(); return r?.kind === 'parts' ? r.parts.some(p => p.outBytes > P) : (r ? r.outBytes : it.orig) > P; };
 
+const isPending = it => ['wait', 'busy'].includes(stateOf(it));
+export const isBusy = () => session.working || session.opening;
+
+const begin = () => { batch = new Set(session.items.filter(isPending)); reached = 0; };
+/** Avance de la tanda en curso, de 0 a 1. Cada archivo pasa por revisar, medir y comprimir. Nunca retrocede. */
+export function advance() {
+  const L = session.items.filter(i => batch.has(i) || isPending(i));
+  const done = i => {
+    if (!isPending(i)) return 1;
+    const p = i.busy?.p, from = i.measured ? .4 : i.check ? .1 : 0;
+    return from + (p?.n ? (1 - from) * .9 * (p.i - 1) / p.n : 0);
+  };
+  return (reached = Math.max(reached, L.length ? L.reduce((s, i) => s + done(i), 0) / L.length : 0));
+}
+
 /* ---------- Cola ---------- */
 export function update(delay = 0) {
   clearTimeout(timer);
@@ -175,7 +192,8 @@ async function work() {
   const id = ++run, stale = () => id !== run;
   session.items.forEach(i => { i.busy = null; });
   session.working = true; session.saved = false;
-  allocate(); emit();
+  allocate();
+  begin(); emit();
   try {
     for (const it of session.items) if (!it.check && !it.err) { await step(it, msg('busy.check'), stale, () => inspect(it)); if (stale()) return; allocate(); emit(); }
     for (let it; (it = nextToMeasure());) { await step(it, msg('busy.measure'), stale, () => measure(it, stale)); if (stale()) return; allocate(); emit(); }
@@ -251,7 +269,7 @@ export async function addFiles(list) {
   const files = [];
   for (const f of usable) {
     if (typeOf(f) !== 'zip') { files.push(f); continue; }
-    session.note = msg('busy.zip'); emit();
+    session.note = msg('busy.zip'); session.opening = true; begin(); emit();
     try {
       files.push(...await expandZip(f));
       session.zipName ||= f.name;
@@ -259,6 +277,7 @@ export async function addFiles(list) {
       session.note = null;
     } catch (e) { console.error(e); session.note = errorMsg(e, 'err.zipBroken'); }
   }
+  session.opening = false;
   const key = f => (f.zipPath || f.name) + '|' + f.size, have = new Set(session.items.map(i => key(i.file)));
   const items = files.filter(f => !have.has(key(f))).map(newItem);
   if (items.length < files.length) session.note = msg('note.repeated');
@@ -295,7 +314,7 @@ const live = () => session.items.filter(i => !i.err);
 export const canMerge = () => !session.working && live().length > 1 && live().every(i => i.type === 'img' || (i.type === 'pdf' && i.check && !i.check.encrypted && !locked(i)));
 export async function mergeAll() {
   const id = ++run, items = live();
-  session.working = true; session.note = msg('busy.merge'); emit();
+  session.working = true; session.note = msg('busy.merge'); begin(); emit();
   try {
     const f = await mergeToPdf(items, t('file.merged') + '.pdf');
     if (id !== run) return;
@@ -307,7 +326,7 @@ export async function mergeAll() {
 }
 export async function photoToPdf(it) {
   const id = ++run;
-  it.busy = msg('busy.merge'); session.working = true; emit();
+  it.busy = msg('busy.merge'); session.working = true; begin(); emit();
   try {
     const f = await mergeToPdf([it], it.file.name.replace(/\.[^.]+$/, '') + '.pdf');
     if (id !== run) return;
@@ -329,7 +348,7 @@ function replaceWith(files, note) {
 
 /* ---------- Decisiones ---------- */
 export const select = id => { session.selected = id; emit('select'); };
-export function choose(it, pick) { it.pick = pick; it.split = false; session.note = null; update(); }
+export function choose(it, pick, delay = 0) { it.pick = pick; it.split = false; session.note = null; update(delay); }
 export const undecided = () => session.items.filter(i => i.decide);
 /** ¿Se puede bajar más de lo que se sugiere? */
 export const canForce = it => it.mn < it.lo * .97;
@@ -376,7 +395,7 @@ export function totals() {
   return {
     before: L.reduce((s, i) => s + i.orig, 0), after: L.reduce((s, i) => s + sizeOf(i), 0), cap: totalCap(),
     files: L.reduce((s, i) => s + (result(i)?.parts?.length || 1), 0), ready: session.items.filter(i => ['done', 'kept'].includes(stateOf(i)) && !i.decide).length,
-    pending: session.items.filter(i => ['wait', 'busy'].includes(stateOf(i))).length
+    pending: session.items.filter(isPending).length
   };
 }
 export const refresh = () => emit();

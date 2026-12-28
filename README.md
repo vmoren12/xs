@@ -21,6 +21,12 @@
 - Respeta los PDF firmados: no los toca sin permiso.
 - En español e inglés, en móvil y en escritorio. Una vez abierta, funciona sin conexión con los componentes que ya se hayan usado.
 
+## Límites
+
+- No hay un tamaño máximo de archivo: depende de la memoria del dispositivo. En un ordenador con 8 GB, un PDF escaneado de 200 MB tarda unos 45 segundos y uno de 450 MB, casi 3 minutos.
+- Un ZIP puede llevar hasta 300 archivos y 1 GB descomprimido.
+- No abre archivos con contraseña ni los formatos antiguos de Office (`.doc`, `.xls`, `.ppt`). Las fotos HEIC dependen del navegador.
+
 ## Privacidad
 
 Los archivos se procesan en el propio dispositivo. La página lleva una política de seguridad (CSP) que solo le permite conectarse a su propio servidor para cargar sus componentes. No hay cookies, analítica ni servicios externos.

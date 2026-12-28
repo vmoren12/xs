@@ -21,7 +21,7 @@ export default {
   'limit.min': 'The minimum is 20 KB.',
 
   'opt.title': 'More settings',
-  'opt.active': p => `${p.n} in use`,
+  'opt.active': ' in use',
   'opt.otherTotal': 'Also keep the total under',
   'opt.otherEach': 'Also keep each file under',
   'opt.maxFiles': 'Maximum number of files',
@@ -116,6 +116,8 @@ export default {
   'act.details': 'Details',
 
   'dock.working': p => `Compressing: ${p.n} to go`,
+  'dock.progress': 'Progress',
+  'dock.locked.hint': 'To change something before it finishes, press “Stop”.',
   'dock.stopped': 'Stopped. Finished files are kept.',
   'dock.decideOne': p => p.text ? `${p.name} would lose its text at ${fmtLimit(p.b)}. At ${fmt(p.s)} it keeps it.` : p.audio ? `${p.name} would be hard to understand at ${fmtLimit(p.b)}. At ${fmt(p.s)} it is clear.` : `${p.name} would be hard to read at ${fmtLimit(p.b)}. At ${fmt(p.s)} it reads well.`,
   'dock.decideMany': p => `${p.n} files would lose too much at ${fmtLimit(p.b)}. Each one has a suggested size.`,
@@ -232,5 +234,19 @@ export default {
   'file.page': p => `--- Page ${p.i} ---`,
 
   'foot.license': 'Free software under the MIT licence',
-  'foot.credits': 'Third-party components'
+  'foot.credits': 'Third-party components',
+  'foot.about': 'Features and limits',
+
+  /* Presentación */
+  'about.title': 'Plaf reduces files to the size you need',
+  'about.lead': 'It runs inside your browser, on this device. Files are never sent to a server.',
+  'about.limits': 'Limits', 'about.start': 'Start', 'about.close': 'Close',
+  'about.formatsT': 'Formats', 'about.formats': 'PDF, JPG, PNG, WebP, Word, Excel, PowerPoint, OpenDocument, EPUB and ZIP.',
+  'about.sizeT': 'Size', 'about.size': 'From 20 KB to 500 MB per file, in total or in one ZIP.',
+  'about.qualityT': 'Quality', 'about.quality': 'If the document would be hard to read at the requested size, another is suggested. It can be accepted or declined, and the result compared with the original before downloading.',
+  'about.pdfT': 'PDF', 'about.pdf': 'Merge, split, recognise text in scans (OCR) and save as PDF/A.',
+  'about.heavyT': 'Large files', 'about.heavy': 'There is no fixed maximum: it depends on the memory of the device. On a computer, a 200 MB scanned PDF takes about a minute. On a phone, it is best to stay under 40 MB.',
+  'about.zipT': 'ZIP', 'about.zip': 'Up to 300 files and 1 GB once unzipped.',
+  'about.closedT': 'Not supported', 'about.closed': 'Password-protected files or old Office formats (.doc, .xls, .ppt). HEIC photos only open in browsers that read them, such as Safari.',
+  'about.signedT': 'Signed PDFs', 'about.signed': 'Compressing them voids the signature: they are left untouched unless confirmed.'
 };

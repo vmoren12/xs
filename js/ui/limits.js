@@ -8,7 +8,7 @@ import { onChange, session, update } from '../session.js';
 
 let customOpen = false;
 
-function change(patch, delay = 120) {
+function change(patch, delay = 250) {
   setSettings(patch);
   sync();
   if (session.items.length) update(delay);
@@ -29,7 +29,7 @@ function readCustom() {
   if (!v) return;
   if (b < MIN_LIMIT) { $('#customValue').setCustomValidity(t('limit.min')); $('#customValue').reportValidity(); return; }
   $('#customValue').setCustomValidity('');
-  change({ limit: Math.min(MAX_LIMIT, b) }, 600);
+  change({ limit: Math.min(MAX_LIMIT, b) }, 900);
 }
 
 /** Escribe el límite y baja la prensa de la zona de carga: cuanto menos se pide, más baja. */
@@ -97,13 +97,17 @@ export function sync() {
   refs.langs.hidden = !settings.ocr;
   for (const l of OCR_LANGS) $(`#ocr-${l}`).checked = ocrLangs().includes(l);
   const n = activeExtras();
-  $('#optCount').hidden = !n; setText($('#optCount'), t('opt.active', { n }));
+  $('#optCount').hidden = !n; $('#optCount').replaceChildren(String(n), h('span', {}, t('opt.active')));
 }
 
 export function drawLimits() { drawChips(); drawScope(); drawSettings(); sync(); }
 
 export function initLimits() {
   drawLimits();
+  $('#settings').addEventListener('click', e => {
+    const open = $('#settingsBody').hidden;
+    $('#settingsBody').hidden = !open; e.currentTarget.setAttribute('aria-expanded', String(open));
+  });
   $('#customValue').addEventListener('input', readCustom);
   $('#customUnit').addEventListener('change', readCustom);
   let scope = settings.scope;

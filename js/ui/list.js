@@ -7,17 +7,19 @@ import { status } from './describe.js';
 
 const rows = new Map();
 const narrow = matchMedia('(max-width: 920px)');
-const FULL = 41; // alto útil de la prensa, en unidades del SVG
+const FULL = 20; // alto de las letras sin comprimir, en unidades del SVG
+const FLOOR = 48; // donde se apoyan
 
 /** Permite partir la línea tras un guion o una barra, para no cortar la extensión. */
 const breakable = name => name.split(/(?<=[_\-/])/).flatMap((part, i) => i ? [h('wbr'), part] : [part]);
 
 function buildRow(it) {
   const label = (extOf(it.file.name).slice(1) || '?').toUpperCase().slice(0, 4);
-  const text = s('text', { 'text-anchor': 'middle', textLength: 46, lengthAdjust: 'spacingAndGlyphs' }, label);
-  const plate = s('path', { class: 'p', d: 'M21-60h10V-7H51q1 0 1 1v4q0 1-1 1H1q-1 0-1-1v-4q0-1 1-1H21Z' });
+  /* Todas ocupan el mismo ancho: las de cuatro letras parten de una más estrecha para no deformarse más que el resto. */
+  const text = s('text', { class: label.length > 3 ? 'slim' : '', 'text-anchor': 'middle', textLength: 46, lengthAdjust: 'spacingAndGlyphs' }, label);
+  const plate = s('path', { class: 'p', d: 'M20-60h12V-9H51q1 0 1 1v6q0 1-1 1H1q-1 0-1-1v-6q0-1 1-1H20Z' });
   const clip = s('clipPath', { id: `clip${it.id}` }, s('rect', { x: -2, y: 0, width: 56, height: 56 }));
-  const icon = s('svg', { class: 'row-press', viewBox: '0 0 52 52', 'aria-hidden': 'true' }, clip, s('g', { 'clip-path': `url(#clip${it.id})` }, plate, text));
+  const icon = s('svg', { class: 'row-press', viewBox: '0 0 52 52', 'aria-hidden': 'true' }, clip, s('g', { 'clip-path': `url(#clip${it.id})` }, plate, text), s('path', { class: 'b', d: 'M0 49h52v3H0Z' }));
   const name = h('span', { class: 'row-name' }, breakable(it.file.zipPath || it.file.name)), state = h('span', { class: 'row-status' });
   const before = h('s'), after = h('b'), less = h('i'), size = h('span', { class: 'row-size' }, before, after, less);
   const main = h('button', { class: 'row-main', type: 'button', onclick: () => select(narrow.matches && session.selected === it.id ? null : it.id) }, icon, name, size, state);
@@ -30,9 +32,9 @@ function paint(it) {
   const r = rows.get(it.id); if (!r) return;
   const st = stateOf(it), { tone, text } = status(it), size = sizeOf(it), settled = st === 'done' || st === 'kept';
   /* Escala de raíz cuadrada, para que las reducciones grandes se distingan. */
-  const k = settled ? Math.max(.2, Math.sqrt(Math.min(1, size / it.orig))) : 1, tall = FULL * k;
-  r.text.style.transform = `translate(26px, 51px) scaleY(${(tall / 11.6).toFixed(3)})`;
-  r.plate.style.transform = `translateY(${(50 - tall).toFixed(1)}px)`;
+  const k = settled ? Math.max(.3, Math.sqrt(Math.min(1, size / it.orig))) : 1, tall = FULL * k;
+  r.text.style.transform = `translate(26px, ${FLOOR}px) scaleY(${(tall / 11.6).toFixed(3)})`;
+  r.plate.style.transform = `translateY(${(FLOOR - tall).toFixed(1)}px)`;
   r.li.className = `row${session.selected === it.id ? ' on' : ''}${st === 'busy' ? ' is-busy' : ''}`;
   r.state.className = `row-status tone-${tone}`;
   setText(r.state, text);

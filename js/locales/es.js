@@ -23,7 +23,7 @@ export default {
 
   /* Ajustes */
   'opt.title': 'Más ajustes',
-  'opt.active': p => `${p.n} en uso`,
+  'opt.active': ' en uso',
   'opt.otherTotal': 'Además, la suma de todos no pasa de',
   'opt.otherEach': 'Además, cada archivo no pasa de',
   'opt.maxFiles': 'Número máximo de archivos',
@@ -124,6 +124,8 @@ export default {
 
   /* Base: decisiones y totales */
   'dock.working': p => `Comprimiendo: quedan ${p.n}`,
+  'dock.progress': 'Avance',
+  'dock.locked.hint': 'Para cambiar algo antes de que acabe, pulsa «Parar».',
   'dock.stopped': 'Parado. Lo que ya estaba hecho se conserva.',
   'dock.decideOne': p => p.text ? `${p.name} perdería el texto con ${fmtLimit(p.b)}. Con ${fmt(p.s)} lo conserva.` : p.audio ? `${p.name} no se entendería bien con ${fmtLimit(p.b)}. Con ${fmt(p.s)}, sí.` : `${p.name} no se leería bien con ${fmtLimit(p.b)}. Con ${fmt(p.s)}, sí.`,
   'dock.decideMany': p => `${p.n} archivos perderían demasiado con ${fmtLimit(p.b)}. Hay un tamaño sugerido para cada uno.`,
@@ -249,5 +251,19 @@ export default {
 
   /* Pie */
   'foot.license': 'Software libre con licencia MIT',
-  'foot.credits': 'Componentes de terceros'
+  'foot.credits': 'Componentes de terceros',
+  'foot.about': 'Funciones y límites',
+
+  /* Presentación */
+  'about.title': 'Plaf reduce archivos al tamaño que haga falta',
+  'about.lead': 'Funciona dentro del navegador, en este dispositivo. Los archivos no se envían a ningún servidor.',
+  'about.limits': 'Límites', 'about.start': 'Empezar', 'about.close': 'Cerrar',
+  'about.formatsT': 'Formatos', 'about.formats': 'PDF, JPG, PNG, WebP, Word, Excel, PowerPoint, OpenDocument, EPUB y ZIP.',
+  'about.sizeT': 'Tamaño', 'about.size': 'De 20 KB a 500 MB por archivo, en total o en un ZIP.',
+  'about.qualityT': 'Calidad', 'about.quality': 'Si con el tamaño pedido el documento no se leyera bien, se propone otro. Se puede aceptar o descartar, y comparar el resultado con el original antes de descargarlo.',
+  'about.pdfT': 'PDF', 'about.pdf': 'Unir, dividir, reconocer el texto de los escaneados (OCR) y guardar como PDF/A.',
+  'about.heavyT': 'Archivos pesados', 'about.heavy': 'No hay un máximo fijo: depende de la memoria del dispositivo. En un ordenador, un PDF escaneado de 200 MB tarda alrededor de un minuto. En un móvil conviene no pasar de 40 MB.',
+  'about.zipT': 'ZIP', 'about.zip': 'Hasta 300 archivos y 1 GB una vez descomprimido.',
+  'about.closedT': 'No admite', 'about.closed': 'Archivos con contraseña ni formatos antiguos de Office (.doc, .xls, .ppt). Las fotos HEIC solo se abren en navegadores que las leen, como Safari.',
+  'about.signedT': 'PDF firmados', 'about.signed': 'Comprimirlos anula la firma: no se tocan sin confirmación.'
 };
