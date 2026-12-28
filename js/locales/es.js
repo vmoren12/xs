@@ -86,6 +86,8 @@ export default {
   'lvl.auto': 'Volver al tamaño automático',
   'lvl.more': 'Comprimir más',
   'lvl.slider': 'Tamaño del archivo',
+  'lvl.minus': p => `Reducir ${fmt(p.s)}`,
+  'lvl.plus': p => `Aumentar ${fmt(p.s)}`,
 
   /* Vista previa */
   'cmp.before': 'Antes', 'cmp.after': 'Después',

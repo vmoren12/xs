@@ -1,8 +1,9 @@
 /* PDF: mide hasta dónde se puede reducir y lo comprime.
    Orden de preferencia: reorganizar sin pérdida → recomprimir imágenes → convertir páginas en imagen. */
-import { IMG_STEPS, IMG_SAFE_LAST, IMG_FLOOR, IMG_LAST, FORCE, MARGIN, STALE, ZONES } from '../config.js';
+import { IMG_STEPS, IMG_TOP, IMG_SAFE_LAST, IMG_FLOOR, IMG_LAST, FORCE, MARGIN, STALE, ZONES } from '../config.js';
 import { AppError, msg } from '../i18n.js';
 import { sleep } from '../lib/dom.js';
+import { refine, stepAt } from './refine.js';
 import { ensurePdf, openPdf } from './vendor.js';
 import { capScale, encode, release, stripExif } from './images.js';
 
@@ -115,7 +116,7 @@ async function rawBitmap(obj, ctx, { w, h, comps }) {
 /* ---------- Recomprimir las imágenes: el texto y los vectores no se tocan ---------- */
 async function runImg(A, idx, onP, stale) {
   if (A.imgRuns[idx]) return A.imgRuns[idx];
-  const { PDFDocument, PDFName, PDFRawStream, PDFNumber } = window.PDFLib, N = PDFName.of, [dpi, q] = IMG_STEPS[idx];
+  const { PDFDocument, PDFName, PDFRawStream, PDFNumber } = window.PDFLib, N = PDFName.of, [dpi, q] = stepAt(IMG_STEPS, idx, IMG_TOP);
   const doc = await PDFDocument.load(A.orig, LOAD), ctx = doc.context, maxLong = Math.round(dpi / 72 * A.maxSide);
   const cv = document.createElement('canvas'), x = cv.getContext('2d', { alpha: false });
   for (let k = 0; k < A.pics.length; k++) {
@@ -141,7 +142,10 @@ async function runImg(A, idx, onP, stale) {
     if (stale()) throw STALE;
   }
   release(cv);
-  return (A.imgRuns[idx] = { bytes: await doc.save({ useObjectStreams: true }), dpi, q });
+  const run = { bytes: await doc.save({ useObjectStreams: true }), dpi: Math.round(dpi), q };
+  /* Los intentos intermedios pesados no se guardan, para no llenar la memoria. */
+  if (Number.isInteger(idx) || run.bytes.length < 2e6) A.imgRuns[idx] = run;
+  return run;
 }
 
 /* ---------- Copiar páginas ---------- */
@@ -301,12 +305,27 @@ async function searchImg(A, lo, hi, B, tick, stale) {
     const m = (L + H) >> 1; done++;
     if ((await runImg(A, m, onP, stale)).bytes.length <= B) H = m; else L = m + 1;
   }
-  return A.imgRuns[H];
+  return A.fine ? refine(i => runImg(A, i, () => tick(null, msg('busy.images')), stale), r => r.bytes.length, H, B, A.imgRuns[H - 1]?.bytes.length) : A.imgRuns[H];
 }
 async function tryRaster(A, step, zone, B, tick, stale) {
   if (await estRaster(A, step, stale) > B * 1.03) return null;
   const run = await buildRaster(A, step, zone, tick, stale);
-  return run.bytes.length <= B ? run : null;
+  if (run.bytes.length > B) return null;
+  return A.fine && await finerRaster(A, step, zone, run, B, tick, stale) || run;
+}
+
+/** Con la misma resolución, sube la calidad de las páginas en imagen hasta donde quepa. */
+async function finerRaster(A, [dpi, q, only], zone, run, B, tick, stale) {
+  const scale = run.bytes.length / A.rEst[keyOf([dpi, q, only])]; // cuánto se desvía la estimación
+  let lo = q, hi = Math.min(.92, q * 1.7);
+  for (let k = 0; k < 4; k++) {
+    const m = Math.round((lo + hi) * 50) / 100;
+    if (m <= lo || m >= hi) break;
+    if (await estRaster(A, [dpi, m, only], stale) * scale <= B * .995) lo = m; else hi = m;
+  }
+  if (lo === q) return null;
+  const finer = await buildRaster(A, [dpi, lo, only], zone, tick, stale);
+  return finer.bytes.length <= B ? finer : null;
 }
 
 /** level: 0 = calidad segura, 1 = hasta el mínimo legible, 2 = lo que haga falta. */

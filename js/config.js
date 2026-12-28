@@ -26,6 +26,7 @@ export const MIN_Q = 0.15;
 
 /* Imágenes dentro de un PDF: [ppp, calidad JPG]. */
 export const IMG_STEPS = [[300, .85], [220, .8], [180, .76], [150, .72], [150, .62], [135, .56], [120, .5], [100, .42], [85, .35], [72, .28], [60, .22], [50, .16]];
+export const IMG_TOP = [600, .97]; // por encima del primero, solo para el ajuste fino
 export const IMG_SAFE_LAST = 3;
 export const IMG_FLOOR = 6;
 export const IMG_LAST = 11;
@@ -35,6 +36,7 @@ export const FORCE = [[110, .42], [96, .35], [84, .3], [72, .25], [60, .2], [50,
 
 /* Documentos de oficina: [lado mayor en px, calidad JPG]. */
 export const OFF_STEPS = [[2600, .86], [2000, .8], [1600, .75], [1280, .66], [1024, .58], [900, .5], [720, .4], [560, .3], [420, .22], [320, .15]];
+export const OFF_TOP = [6000, .97];
 export const OFF_SAFE = 2;
 export const OFF_FLOOR = 5;
 export const OFF_LAST = 9;

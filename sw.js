@@ -6,7 +6,7 @@ const SHELL = [
   'assets/brand/icon.svg', 'assets/fonts/archivo-var.woff2', 'assets/fonts/martian-mono-var.woff2',
   'js/config.js', 'js/core/device.js', 'js/core/engine.js', 'js/core/filetypes.js', 'js/core/images.js',
   'js/core/ocr.js', 'js/core/office.js', 'js/core/pdf-check.js', 'js/core/pdf-extras.js',
-  'js/core/pdf-merge.js', 'js/core/pdf-split.js', 'js/core/pdf.js', 'js/core/pdfa.js', 'js/core/vendor.js',
+  'js/core/pdf-merge.js', 'js/core/pdf-split.js', 'js/core/pdf.js', 'js/core/pdfa.js', 'js/core/refine.js', 'js/core/vendor.js',
   'js/core/zip.js', 'js/examples.js', 'js/i18n.js', 'js/lib/dom.js', 'js/lib/format.js', 'js/locales/en.js',
   'js/locales/es.js', 'js/main.js', 'js/session.js', 'js/settings.js', 'js/ui/about.js', 'js/ui/busy.js', 'js/ui/compare.js', 'js/ui/describe.js',
   'js/ui/dock.js', 'js/ui/download.js', 'js/ui/drop.js', 'js/ui/limits.js', 'js/ui/list.js',

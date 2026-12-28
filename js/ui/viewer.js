@@ -3,7 +3,7 @@ import { t } from '../i18n.js';
 import { $, h, replaceKeepingFocus, setText } from '../lib/dom.js';
 import { duration, fmt, outputName } from '../lib/format.js';
 import { nameRules, setSettings, settings } from '../settings.js';
-import { choose, eachCap, locked, onChange, photoToPdf, result, selected, session, setFlag, setProfile, stateOf, totalCap, update } from '../session.js';
+import { choose, eachCap, locked, nudgeTo, onChange, photoToPdf, result, selected, session, setFlag, setProfile, stateOf, totalCap, update } from '../session.js';
 import { mountCompare } from './compare.js';
 import { isTextLoss, notes, status } from './describe.js';
 import { download, saveBlob } from './download.js';
@@ -31,6 +31,9 @@ const isActive = (it, l) => it.pick ? l.kind === it.pick.kind : it.decide ? !!l.
 const toPos = (it, v) => Math.round((Math.sqrt(v) - Math.sqrt(it.mn)) / (Math.sqrt(it.top) - Math.sqrt(it.mn)) * 1000);
 const toSize = (it, p) => Math.round((Math.sqrt(it.mn) + (Math.sqrt(it.top) - Math.sqrt(it.mn)) * p / 1000) ** 2);
 
+/** Salto de los botones − y +: 5 KB en archivos pequeños y algo proporcionado en los grandes. */
+const jump = v => v < 5e5 ? 5e3 : v < 2e6 ? 2e4 : v < 1e7 ? 1e5 : 5e5;
+
 function drawLevels(it) {
   const st = stateOf(it), L = levels(it);
   if (it.type === 'aud' && !it.err) parts.audio.replaceChildren(drawProfile(it)); else parts.audio.replaceChildren();
@@ -53,9 +56,19 @@ function drawLevels(it) {
     onkeydown: () => { keys = true; }, onpointerdown: () => { keys = false; },
     onchange: e => choose(it, { kind: 'size', size: toSize(it, Number(e.target.value)) }, keys ? 600 : 0) });
   range.value = toPos(it, Math.max(it.mn, Math.min(it.top, now)));
+  /* Se cuenta desde lo que pesa; si el último + no llegó a notarse, desde lo que se pidió. */
+  let aim = now;
+  const by = jump(now), ends = v => v <= it.mn ? -1 : v >= it.top ? 1 : 0;
+  const key = (dir, k, label) => h('button', { class: `notch ${k}`, type: 'button', 'data-k': k, 'aria-label': t(label, { s: by }), title: t(label, { s: by }), 'aria-disabled': String(ends(now) === dir), onclick: () => {
+    if (ends(aim) === dir) return;
+    if (dir > 0 && aim === now && it.pick?.aim > now) aim = it.pick.aim;
+    aim = Math.max(it.mn, Math.min(it.top, (dir > 0 ? Math.floor(aim / by + .01) + 1 : Math.ceil(aim / by - .01) - 1) * by));
+    range.value = toPos(it, aim); setText(out, fmt(aim));
+    nudgeTo(it, aim, aim > now ? now : 0);
+  } });
   replaceKeepingFocus(parts.levels, cards.length > 0 && h('div', { class: 'level-row', role: 'group', 'aria-label': t('lvl.label') }, cards));
   replaceKeepingFocus(parts.fine,
-    h('div', { class: 'fine' }, range, out),
+    h('div', { class: 'fine' }, key(-1, 'minus', 'lvl.minus'), range, key(1, 'plus', 'lvl.plus'), out),
     it.pick && h('div', {}, h('button', { class: 'link', type: 'button', 'data-k': 'auto', onclick: () => choose(it, null) }, t('lvl.auto'))));
 }
 function drawProfile(it) {

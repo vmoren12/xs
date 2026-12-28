@@ -1,7 +1,8 @@
 /* Word, Excel, PowerPoint, LibreOffice y EPUB: son ZIP con XML e imágenes.
    Solo se reducen las imágenes. El texto, las tablas y las fórmulas no se tocan. */
-import { OFF_STEPS, OFF_SAFE, OFF_FLOOR, OFF_LAST, MARGIN, STALE } from '../config.js';
+import { OFF_STEPS, OFF_TOP, OFF_SAFE, OFF_FLOOR, OFF_LAST, MARGIN, STALE } from '../config.js';
 import { AppError, msg } from '../i18n.js';
+import { refine, stepAt } from './refine.js';
 import { loadJSZip } from './vendor.js';
 import { capScale, encode, exifOrientation, release } from './images.js';
 
@@ -48,7 +49,7 @@ const hasAlpha = (x, w, h) => { const d = x.getImageData(0, 0, w, h).data; for (
 
 async function runOffice(A, idx, onP, stale) {
   if (A.runs[idx]) return A.runs[idx];
-  const [long, q] = OFF_STEPS[idx], zip = await openOffice(A.file), ooxml = !!zip.file('[Content_Types].xml');
+  const [long, q] = stepAt(OFF_STEPS, idx, OFF_TOP), zip = await openOffice(A.file), ooxml = !!zip.file('[Content_Types].xml');
   const L = imagesIn(zip), renamed = new Map(), shots = [], cv = document.createElement('canvas');
   for (let k = 0; k < L.length; k++) {
     onP(k / L.length);
@@ -82,7 +83,9 @@ async function runOffice(A, idx, onP, stale) {
   const names = Object.keys(zip.files).filter(n => !zip.files[n].dir);
   const blob = await repack(zip, names, A.file.type || 'application/octet-stream');
   shots.sort((a, b) => b.size - a.size);
-  return (A.runs[idx] = { blob, shots: shots.slice(0, MAX_SHOTS), n: names.length, changed: shots.length, long, q });
+  const run = { blob, shots: shots.slice(0, MAX_SHOTS), n: names.length, changed: shots.length, long: Math.round(long), q };
+  if (Number.isInteger(idx) || blob.size < 2e6) A.runs[idx] = run;
+  return run;
 }
 
 async function fixReferences(zip, renamed) {
@@ -122,7 +125,7 @@ export async function pressOffice(A, level, tick, stale) {
     const m = (L + H) >> 1;
     if ((await runOffice(A, m, say, stale)).blob.size <= B) H = m; else L = m + 1;
   }
-  const r = await runOffice(A, H, say, stale);
+  const at = i => runOffice(A, i, say, stale), r = A.fine ? await refine(at, x => x.blob.size, H, B, A.runs[H - 1]?.blob.size) : await at(H);
   tick(.96, msg('busy.verify'));
   await verify(r);
   return {

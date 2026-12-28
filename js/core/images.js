@@ -74,14 +74,14 @@ export async function analyzeImage(file, P, stale) {
 
 /** level: 0 = calidad segura, 1 = hasta el mínimo legible, 2 = lo que haga falta. */
 function photoPasses(A, level) {
-  const p = [{ startLong: Math.min(6000, A.L), minLong: A.safeLong, minQ: SAFE_Q, maxQ: .92, zone: 'safe' }];
+  const p = [{ startLong: Math.min(6000, A.L), minLong: A.safeLong, minQ: SAFE_Q, maxQ: A.fine ? .98 : .92, zone: 'safe' }];
   if (level) p.push({ startLong: A.safeLong, minLong: A.floorLong, minQ: FLOOR_Q, maxQ: .7, zone: 'legible' });
   if (level === 2) p.push({ startLong: A.floorLong, minLong: Math.min(A.L, MIN_LONG), minQ: MIN_Q, maxQ: .5, zone: 'forced' });
   return p;
 }
 
 /** Busca la mayor calidad que cabe, pasada a pasada, de la zona segura hacia abajo. */
-async function compressImage(src, budget, passes, onP) {
+async function compressImage(src, budget, passes, onP, fine) {
   const [W, H] = dims(src), L = Math.max(W, H);
   const cv = document.createElement('canvas'), ctx = cv.getContext('2d', { alpha: false });
   let smallest = null, n = 0;
@@ -108,16 +108,33 @@ async function compressImage(src, budget, passes, onP) {
           const m = (lo + hi) / 2, b = await encode(cv, m);
           if (b.size <= budget) { best = b; bq = m; lo = m; } else hi = m;
         }
-        return { blob: best, q: bq, w, h, W, H, zone: ps.zone };
+        const r = { blob: best, q: bq, w, h, W, H, zone: ps.zone };
+        return fine ? await grow(src, cv, r, budget, long === longs[0] ? long : longs[longs.indexOf(long) - 1]) : r;
       }
     }
     return smallest;
   } finally { release(cv); }
 }
 
+/** Ajuste fino: con la calidad ya elegida, agranda la foto lo poco que aún cabe. */
+async function grow(src, cv, r, budget, maxLong) {
+  const ctx = cv.getContext('2d', { alpha: false });
+  for (let i = 0; i < 3 && budget - r.blob.size > Math.max(1000, budget * .008); i++) {
+    const k = Math.min(maxLong / Math.max(r.w, r.h), r.W / r.w, Math.sqrt(budget / r.blob.size) * .999), w = Math.round(r.w * k), h = Math.round(r.h * k);
+    if (w <= r.w || h <= r.h) break;
+    cv.width = w; cv.height = h;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(src, 0, 0, w, h);
+    const blob = await encode(cv, r.q);
+    if (blob.size > budget) break;
+    r = { ...r, blob, w, h };
+  }
+  return r;
+}
+
 export async function pressImage(A, level, tick, stale) {
   const src = await decode(A.file);
-  const r = await compressImage(src, A.cap * MARGIN, photoPasses(A, level), p => tick(p, msg('busy.photo')));
+  const r = await compressImage(src, A.cap * MARGIN, photoPasses(A, level), p => tick(p, msg('busy.photo')), A.fine);
   src.close?.();
   if (stale()) throw STALE;
   return { kind: 'img', data: r.blob, outBytes: r.blob.size, zone: r.zone, detail: [msg('detail.photo', { q: Math.round(r.q * 100), W: r.W, H: r.H, w: r.w, h: r.h })] };

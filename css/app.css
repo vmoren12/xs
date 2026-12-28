@@ -12,7 +12,8 @@
 @keyframes logo-a{0%,45%{transform:scale(.8,2.1)}}
 /* Prensa en marcha: se apaga todo menos el archivo que se está comprimiendo y la base. */
 .controls,.under,.lang,.intro,.view-col,.row,.row .viewer,.foot{transition:opacity .2s,filter .2s}
-.busy{cursor:wait}
+.busy{--up:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M13 1h6v8h10v6H3v-6h10z' fill='%231B1C1E' stroke='%23F5F5F1' stroke-width='2' paint-order='stroke' stroke-linejoin='round'/><path d='M5 30L12.5 16h7L27 30h-6l-1.4-2.8h-7.2L11 30zM13.8 24.1h4.4L16 19.5z' fill='%23EA5A12' stroke='%23F5F5F1' stroke-width='2' paint-order='stroke' stroke-linejoin='round'/></svg>") 16 16,wait;--down:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M13 1h6v16h10v6H3v-6h10z' fill='%231B1C1E' stroke='%23F5F5F1' stroke-width='2' paint-order='stroke' stroke-linejoin='round'/><path d='M5 30L12.5 24h7L27 30h-6l-1.4-1.2h-7.2L11 30zM13.8 27.5h4.4L16 25.5z' fill='%23EA5A12' stroke='%23F5F5F1' stroke-width='2' paint-order='stroke' stroke-linejoin='round'/></svg>") 16 16,wait;cursor:var(--up);animation:cursor .9s steps(1) infinite} /* el puntero es la prensa del logotipo */
+@keyframes cursor{50%{cursor:var(--down)}}
 .busy .dock,.busy .toast{cursor:default}
 .busy :is(.controls,.under,.lang,.tray,.intro,.view-col,.row:not(.is-busy),.row .viewer,.foot){opacity:.38;filter:grayscale(1);transition-delay:.25s} /* lo que dura un instante no parpadea */
 .busy .row-x{visibility:hidden}
@@ -194,7 +195,14 @@ main{flex:1}
 .level em{grid-area:1/2;align-self:center;padding:4px 6px;background:var(--accent);color:var(--on-accent);font:700 11px/1.1 var(--mono)}
 .level[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 @media (hover:hover){.level:not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}}
-.fine{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px}
+.fine{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px}
+.notch{position:relative;width:36px;height:36px;padding:0;border:2px solid var(--ink);border-radius:4px;background:var(--panel)}
+.notch::before{content:"−";color:var(--accent);font:700 20px/1 var(--mono)}
+.notch.plus::before{content:"+"}
+.notch::after{content:"";position:absolute;inset:-6px} /* zona de toque de 44 px */
+.notch:active{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+.notch[aria-disabled="true"]{opacity:.4;cursor:default}
+@media (hover:hover){.notch:not([aria-disabled="true"]):hover{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}}
 .fine output{min-width:7ch;font:700 16px/1 var(--mono);text-align:right;white-space:nowrap}
 .range{--zones:linear-gradient(90deg,color-mix(in srgb,var(--bad) 45%,var(--panel)) 0 var(--f),color-mix(in srgb,var(--warn) 50%,var(--panel)) var(--f) var(--s),color-mix(in srgb,var(--ok) 38%,var(--panel)) var(--s));-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
 .range::-webkit-slider-runnable-track{height:18px;border:2px solid var(--ink);border-radius:3px;background:var(--zones)}
@@ -305,6 +313,8 @@ main{flex:1}
   .row-status{grid-column:2/4}
   .row-size{grid-area:1/3}
   .row-size b{font-size:15px}
+  .fine{grid-template-columns:auto minmax(0,1fr) auto}
+  .fine output{grid-column:1/-1;text-align:center}
   .level-row{gap:6px}
   .level{grid-template-columns:1fr;padding:9px 8px}
   .level b{font-size:14px}

@@ -81,6 +81,8 @@ export default {
   'lvl.auto': 'Back to automatic size',
   'lvl.more': 'Compress further',
   'lvl.slider': 'File size',
+  'lvl.minus': p => `Reduce by ${fmt(p.s)}`,
+  'lvl.plus': p => `Increase by ${fmt(p.s)}`,
 
   'cmp.before': 'Before', 'cmp.after': 'After',
   'cmp.slide': 'Slide to compare the original with the compressed file',
