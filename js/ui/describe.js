@@ -1,9 +1,9 @@
 /* Traduce el estado de un archivo a frases. Una sola fuente para la lista y la vista previa. */
 import { msg, tr } from '../i18n.js';
 import { applied, settings } from '../settings.js';
-import { canForce, eachCap, locked, overLimit, readable, result, session, sizeOf, stateOf, totalCap } from '../session.js';
+import { canForce, eachLimit, locked, overLimit, readable, result, session, sizeOf, stateOf, totalLimit } from '../session.js';
 
-const limitFor = () => isFinite(eachCap()) ? eachCap() : totalCap();
+const limitFor = () => isFinite(eachLimit()) ? eachLimit() : totalLimit();
 export const isTextLoss = it => it.type === 'pdf' && it.textFloor > it.floor * 1.02;
 
 /** Recién cargado: lo que se sabe de él antes de comprimirlo. */

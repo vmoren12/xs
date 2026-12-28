@@ -7,11 +7,13 @@ const KEY = 'plaf:prefs';
 
 export const settings = {
   limit: 2e6,
-  /** A qué se aplica el límite: 'each' (cada archivo), 'total' (la suma) o 'zip' (un único ZIP). */
+  /** A qué se aplica el límite: 'each' (cada archivo) o 'total' (la suma). */
   scope: 'each',
   /** Segundo límite opcional: el total si scope es 'each', o cada archivo si es 'total'. */
   other: null,
   maxFiles: null,
+  /** Un archivo suelto también se descarga dentro de un ZIP. Varios van siempre en uno. */
+  zip: false,
   ocr: false,
   /** Idiomas del OCR. null = según el idioma de la página. */
   ocrLangs: null,
@@ -22,12 +24,17 @@ export const settings = {
 
 export const applied = {};
 /** Lo que obliga a volver a comprimir. Los nombres se cambian sobre la marcha. */
-const WORK = ['limit', 'scope', 'other', 'maxFiles', 'ocr', 'ocrLangs', 'pdfa'];
+const WORK = ['limit', 'scope', 'other', 'maxFiles', 'zip', 'ocr', 'ocrLangs', 'pdfa'];
 const copy = (from, to) => WORK.forEach(k => { to[k] = from[k]; });
 export const applySettings = () => copy(settings, applied);
 export const revertSettings = () => { copy(applied, settings); setSettings({}); };
-/** ¿Marcan los mandos algo distinto de lo aplicado? El máximo de archivos solo cuenta si hay algo dividido. */
-export const settingsChanged = split => WORK.some(k => k === 'ocrLangs' ? settings.ocr && ocrLangs(settings).join() !== ocrLangs(applied).join() : (k !== 'maxFiles' || split) && settings[k] !== applied[k]);
+/** ¿Marcan los mandos algo distinto de lo aplicado? ignore: los ajustes que ahora mismo no cambian nada. */
+export const settingsChanged = ignore => WORK.some(k => !ignore.includes(k) && (k === 'ocrLangs' ? settings.ocr && ocrLangs(settings).join() !== ocrLangs(applied).join() : settings[k] !== applied[k]));
+
+/* Al abrir un ZIP el límite pasa a ser el del conjunto, pero solo mientras esté cargado: no cambia la preferencia. */
+let ownScope = null;
+export function borrowScope(scope) { ownScope ??= settings.scope; settings.scope = scope; }
+export function returnScope() { if (ownScope) settings.scope = ownScope; ownScope = null; }
 
 const validSize = v => typeof v === 'number' && v >= MIN_LIMIT && v <= MAX_LIMIT;
 const validCount = (v, max) => Number.isInteger(v) && v > 0 && v <= max;
@@ -40,18 +47,19 @@ export function loadSettings() {
     if (validSize(p.other)) settings.other = p.other;
     if (validCount(p.maxFiles, 999)) settings.maxFiles = p.maxFiles;
     if (validCount(p.maxName, 255)) settings.maxName = Math.max(12, p.maxName);
-    for (const k of ['ocr', 'pdfa', 'plainNames']) settings[k] = p[k] === true;
+    for (const k of ['zip', 'ocr', 'pdfa', 'plainNames']) settings[k] = p[k] === true;
     if (Array.isArray(p.ocrLangs)) settings.ocrLangs = p.ocrLangs.filter(l => OCR_LANGS.includes(l));
     if (!settings.ocrLangs?.length) settings.ocrLangs = null;
   } catch { /* preferencias ilegibles: se usan las de serie */ }
 }
 
 export function setSettings(patch) {
+  if ('scope' in patch) ownScope = null;
   Object.assign(settings, patch);
-  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* sin almacenamiento */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ ...settings, scope: ownScope || settings.scope })); } catch { /* sin almacenamiento */ }
 }
 
 export const ocrLangs = (from = settings) => from.ocrLangs || (getLang() === 'en' ? ['eng'] : ['spa', 'cat']);
 export const nameRules = () => ({ plain: settings.plainNames, max: settings.maxName });
 /** Cuántos ajustes secundarios están en uso. */
-export const activeExtras = () => [settings.other && settings.scope !== 'zip', settings.maxFiles, settings.ocr, settings.pdfa, settings.plainNames, settings.maxName].filter(Boolean).length;
+export const activeExtras = () => [settings.other, settings.maxFiles, settings.zip, settings.ocr, settings.pdfa, settings.plainNames, settings.maxName].filter(Boolean).length;

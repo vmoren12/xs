@@ -20,7 +20,8 @@
 
 ## Qué hace
 
-- Reduce PDF, JPG, PNG, WebP, Word, Excel, PowerPoint, EPUB y ZIP hasta el tamaño que elijas, archivo a archivo, en total o dentro de un ZIP.
+- Reduce PDF, JPG, PNG, WebP, Word, Excel, PowerPoint, EPUB y ZIP hasta el tamaño que elijas, archivo a archivo o en total.
+- Varios archivos se descargan en un ZIP, que cuenta para el límite total. Si se carga un ZIP, se devuelve otro con las mismas carpetas.
 - Si con ese tamaño el documento dejaría de leerse bien, propone el mínimo legible. Se acepta con un botón o se baja hasta el límite.
 - Compara el original y el comprimido de cada archivo, página a página y con lupa, antes de descargar.
 - Divide y une PDF, convierte fotos en PDF, reconoce texto (OCR en español, catalán e inglés) y guarda en PDF/A-2b.

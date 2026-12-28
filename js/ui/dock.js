@@ -3,7 +3,7 @@ import { t, tr } from '../i18n.js';
 import { $, h, replaceKeepingFocus, setText } from '../lib/dom.js';
 import { fmt, saved } from '../lib/format.js';
 import { settings } from '../settings.js';
-import { acceptTotal, advance, awaiting, canForce, canMerge, changed, decideAll, eachCap, fitsAlready, forceTotal, isBusy, lockedTooBig, mergeAll, newcomers, onChange, select, session, sizeOf, stop, totalCanForce, totalCap, totalReachable, totals, undecided, undo, zipOn } from '../session.js';
+import { acceptTotal, advance, awaiting, canForce, canMerge, changed, decideAll, eachLimit, fitsAlready, forceTotal, isBusy, lockedTooBig, mergeAll, newcomers, onChange, select, session, sizeOf, stop, totalCanForce, totalLimit, totalReachable, totals, undecided, undo, zipped } from '../session.js';
 import { isTextLoss } from './describe.js';
 import { download } from './download.js';
 import { compressNow, discardChanges } from './limits.js';
@@ -17,7 +17,7 @@ let drawn = '', pressed = 0;
 function setup() {
   const n = session.items.filter(i => !i.err).length, fresh = newcomers().length, { limit: b, scope } = settings;
   const hints = [session.stopped && t('dock.stopped'), changed() && t('dock.changed'), fresh > 0 && fresh < n && t('dock.added', { n: fresh }), fitsAlready() && t('dock.fits', { n })];
-  const main = t('dock.ready', { n, b, scope }), label = t(session.stopped && !fresh && !changed() ? 'act.resume' : 'act.compress'), back = changed(), merge = canMerge();
+  const main = t('dock.ready', { n, b, each: n > 1 && scope === 'each', zip: zipped(n, settings) }), label = t(session.stopped && !fresh && !changed() ? 'act.resume' : 'act.compress'), back = changed(), merge = canMerge();
   /* Mientras se revisan los archivos llegan muchos avisos: si nada cambia, no se rehace, o se perdería la pulsación. */
   const key = JSON.stringify([main, hints, label, back, merge]);
   if (key === drawn) return null;
@@ -28,7 +28,7 @@ function setup() {
 
 /** Lo que espera una respuesta: aceptar la sugerencia o apretar más. */
 function decision() {
-  const L = undecided(), b = isFinite(eachCap()) ? eachCap() : totalCap();
+  const L = undecided(), b = isFinite(eachLimit()) ? eachLimit() : totalLimit();
   if (L.length) {
     const it = L[0], n = L.length, s = sizeOf(it), force = L.some(canForce), over = L.every(i => i.mn > i.hi);
     const line = n > 1 ? t(force ? 'dock.decideMany' : 'dock.stuckMany', { n, b }) : force ? t('dock.decideOne', { name: it.file.name, b, s, text: isTextLoss(it), audio: it.type === 'aud' }) : t('dock.stuckOne', { name: it.file.name, s });
@@ -37,7 +37,7 @@ function decision() {
   }
   if (session.short) {
     const s = totals().after;
-    return [text(t('dock.short', { b: totalCap(), s })), h('div', { class: 'dock-actions' }, btn('accept', t('dock.accept', { n: 1, s }), acceptTotal), totalCanForce() && btn('force', t('dock.force', { b: totalCap(), max: !totalReachable() }), forceTotal, true))];
+    return [text(t('dock.short', { b: totalLimit(), s })), h('div', { class: 'dock-actions' }, btn('accept', t('dock.accept', { n: 1, s }), acceptTotal), totalCanForce() && btn('force', t('dock.force', { b: totalLimit(), max: !totalReachable() }), forceTotal, true))];
   }
   return null;
 }
@@ -47,8 +47,8 @@ function warnings(T) {
   const L = [], errors = session.items.filter(i => i.err).length, signed = session.items.filter(lockedTooBig).length;
   if (errors) L.push(t('dock.errors', { n: errors }));
   if (signed) L.push(t('dock.locked', { n: signed }));
-  if (settings.maxFiles && !zipOn() && T.files > settings.maxFiles) L.push(t('dock.many', { n: T.files, max: settings.maxFiles }));
-  if (T.after > T.cap + 1) L.push(t('dock.overTotal', { b: T.cap }));
+  if (settings.maxFiles && !settings.zip && !session.zipName && T.files > settings.maxFiles) L.push(t('dock.many', { n: T.files, max: settings.maxFiles }));
+  if (T.after > T.cap + 1) L.push(t('dock.overTotal', { b: totalLimit() }));
   return L;
 }
 
@@ -57,7 +57,7 @@ function summary() {
   const p = h('p', { class: 'dock-text' }, h('span', { class: 'dock-sum' }, h('b', {}, fmt(T.after))), h('small', {}, [t('dock.files', { n: T.files }), less && t('dock.saved', { n: less })].filter(Boolean).join(', ')), warnings(T).map(w => h('small', {}, w)));
   /* Los que han fallado no cuentan en T.files; los firmados sin decidir sí, pero no se descargan. */
   const ready = T.ready, failed = session.items.filter(i => i.err).length, count = T.files - (n - failed - ready);
-  const label = zipOn() ? t('act.downloadZip') : count === 1 ? t('act.download') : t('act.downloadAll', { n: count });
+  const label = t(zipped(count) ? 'act.downloadZip' : 'act.download');
   return [p, h('div', { class: 'dock-actions' },
     ready > 0 && btn('download', label, () => download(n === 1 ? session.items[0] : null)),
     canMerge() && link('merge', t('act.merge'), mergeAll))];

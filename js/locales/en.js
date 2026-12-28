@@ -19,7 +19,6 @@ export default {
   'limit.scope': 'What the limit applies to',
   'scope.each': 'each file',
   'scope.total': 'in total',
-  'scope.zip': 'in one ZIP',
   'limit.min': 'The minimum is 20 KB.',
 
   'opt.title': 'More settings',
@@ -28,6 +27,8 @@ export default {
   'opt.otherEach': 'Also keep each file under',
   'opt.maxFiles': 'Maximum number of files',
   'opt.maxName': 'Maximum file name length',
+  'opt.zip': 'Always download as a ZIP',
+  'opt.zipHint': 'Several files already are.',
   'opt.none': 'no limit',
   'opt.plain': 'File names without accents, spaces or symbols',
   'opt.ocr': 'Recognise text in scans (OCR)',
@@ -110,7 +111,6 @@ export default {
   'act.download': 'Download',
   'act.downloadOriginal': 'Download original',
   'act.downloadParts': p => `Download ${p.n} parts`,
-  'act.downloadAll': p => `Download ${files(p.n)}`,
   'act.downloadZip': 'Download ZIP',
   'act.remove': 'Remove',
   'act.removeName': p => `Remove ${p.name}`,
@@ -135,7 +135,7 @@ export default {
   'act.see': 'View',
   'act.details': 'Details',
 
-  'dock.ready': p => p.scope === 'zip' ? `${files(p.n)} in one ZIP under ${fmtLimit(p.b)}` : `${files(p.n)} to under ${fmtLimit(p.b)}${p.n === 1 ? '' : p.scope === 'total' ? ' in total' : ' each'}`,
+  'dock.ready': p => p.each ? `${files(p.n)} to under ${fmtLimit(p.b)} each` : `${files(p.n)} ${p.zip ? 'in one ZIP' : 'to'} under ${fmtLimit(p.b)}`,
   'dock.fits': p => p.n === 1 ? 'It already fits. To reduce it, choose a smaller size.' : 'They already fit. To reduce them, choose a smaller size.',
   'dock.changed': 'The previous result is kept until you compress again.',
   'dock.added': p => p.n === 1 ? '1 new file has not been compressed.' : `${p.n} new files have not been compressed.`,
@@ -266,11 +266,11 @@ export default {
   'about.lead': 'It runs inside your browser, on this device. Files are never sent to a server.',
   'about.limits': 'Limits', 'about.start': 'Start', 'about.close': 'Close',
   'about.formatsT': 'Formats', 'about.formats': 'PDF, JPG, PNG, WebP, Word, Excel, PowerPoint, OpenDocument, EPUB and ZIP.',
-  'about.sizeT': 'Size', 'about.size': 'From 20 KB to 500 MB per file, in total or in one ZIP.',
+  'about.sizeT': 'Size', 'about.size': 'From 20 KB to 500 MB per file or in total.',
   'about.qualityT': 'Quality', 'about.quality': 'If the document would be hard to read at the requested size, another is suggested. It can be accepted or declined, and the result compared with the original before downloading.',
   'about.pdfT': 'PDF', 'about.pdf': 'Merge, split, recognise text in scans (OCR) and save as PDF/A.',
   'about.heavyT': 'Large files', 'about.heavy': 'There is no fixed maximum: it depends on the memory of the device. On a computer, a 200 MB scanned PDF takes about a minute. On a phone, it is best to stay under 40 MB.',
-  'about.zipT': 'ZIP', 'about.zip': 'Up to 300 files and 1 GB once unzipped.',
+  'about.zipT': 'ZIP', 'about.zip': 'Up to 300 files and 1 GB once unzipped. You get another ZIP back, with the same folders.',
   'about.closedT': 'Not supported', 'about.closed': 'Password-protected files or old Office formats (.doc, .xls, .ppt). HEIC photos only open in browsers that read them, such as Safari.',
   'about.signedT': 'Signed PDFs', 'about.signed': 'Compressing them voids the signature: they are left untouched unless confirmed.'
 };

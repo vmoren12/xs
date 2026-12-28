@@ -3,7 +3,7 @@
    Siempre se comprime desde el original (item.file), nunca desde un resultado anterior. */
 import { MARGIN, STALE } from './config.js';
 import { errorMsg, msg, t } from './i18n.js';
-import { applied, applySettings, nameRules, ocrLangs, settings, settingsChanged } from './settings.js';
+import { applied, applySettings, borrowScope, nameRules, ocrLangs, returnScope, settings, settingsChanged } from './settings.js';
 import { outputName, uniqueNames } from './lib/format.js';
 import { sleep } from './lib/dom.js';
 import { analyze, check, press } from './core/engine.js';
@@ -65,7 +65,10 @@ function newItem(file) {
 }
 const dropAnalysis = it => { try { it.A?.pdf?.destroy(); } catch { /* ya estaba cerrado */ } it.A = null; };
 const byId = id => session.items.find(i => i.id === id);
-const going = () => session.items.filter(i => i.go);
+const going = () => session.items.filter(i => i.go && !i.err);
+const live = () => session.items.filter(i => !i.err);
+/** Con un solo archivo, da igual que el límite sea de cada uno o del total. */
+export const single = () => live().length < 2;
 const quit = it => { if (it.job) it.job.off = true; it.job = null; };
 export const selected = () => byId(session.selected) || null;
 
@@ -74,17 +77,19 @@ export const locked = it => !it.err && !!it.check?.signed && !it.breakSignature;
 export const lockedTooBig = it => locked(it) && it.orig > eachCap();
 
 /* ---------- Límites ---------- */
-export const zipOn = () => applied.scope === 'zip' && session.items.length > 0;
-const pathOf = it => it.file.zipPath || it.file.name;
-export function totalCap() {
-  if (zipOn()) return Math.max(1000, applied.limit - zipOverhead(going().map(pathOf)));
-  return applied.scope === 'each' ? applied.other || Infinity : applied.limit;
-}
+/** ¿Se descargará un ZIP? Varios archivos, siempre; uno solo, si se pide o si venía en un ZIP. */
+export const zipped = (n = live().length, from = applied) => n > 1 || from.zip || !!session.zipName;
+/** Lo que añade el ZIP a lo que pesan los archivos: cuenta para el límite. */
+const wrapping = (L, from = applied) => zipped(L.length, from) ? zipOverhead(L.flatMap(i => Array(i.res?.parts?.length || 1).fill(i.file.zipPath || i.file.name))) + Math.ceil(from.limit * .0004) : 0;
+/* …Limit es lo que se ha pedido, y lo que se enseña; …Cap, lo que queda para los archivos. */
+export const totalLimit = () => applied.scope === 'each' ? applied.other || Infinity : applied.limit;
+export const totalCap = () => Math.max(1000, totalLimit() - wrapping(going()));
 /** Límite de cada archivo. El total solo cuenta como tal si hay un único archivo: con varios, se reparte. */
-export function eachCap() {
-  const own = zipOn() ? Infinity : applied.scope === 'each' ? applied.limit : applied.other || Infinity;
-  return going().length > 1 ? own : Math.min(totalCap(), own);
+export function eachLimit() {
+  const own = applied.scope === 'each' ? applied.limit : applied.other || Infinity;
+  return going().length > 1 ? own : Math.min(totalLimit(), own);
 }
+export const eachCap = () => going().length > 1 ? eachLimit() : Math.max(1000, eachLimit() - wrapping(going()));
 
 const up = b => Math.ceil(b / MARGIN);
 const flatPages = it => it.check?.pages || it.pages || 1;
@@ -109,11 +114,11 @@ const pickedCap = it => ({ safe: it.sf, floor: it.lo, limit: Math.max(it.mn, it.
 /** Reparto del total: los pequeños no se tocan y el recorte recae en los que más pesan,
     sin bajar de la calidad segura mientras sea posible. */
 function allocate() {
-  const P = eachCap(), T = totalCap(), auto = [];
+  const P = eachCap(), T = totalCap(), asked = totalLimit(), auto = [];
   let R = T;
   session.short = false;
-  if (session.hard !== T) session.hard = 0;
-  if (session.accepted !== T) session.accepted = 0;
+  if (session.hard !== asked) session.hard = 0;
+  if (session.accepted !== asked) session.accepted = 0;
   for (const it of session.items) {
     it.decide = false;
     if (it.err) { it.cap = it.eff = 0; continue; }
@@ -190,7 +195,7 @@ export const isBusy = () => session.working || session.opening;
 /** Cargados y aún sin comprimir. */
 export const newcomers = () => session.items.filter(i => !i.go && !i.err);
 /** Hay resultados, pero los mandos marcan otra cosa. */
-export const changed = () => session.items.some(i => i.go && !i.err) && settingsChanged(session.items.some(i => i.split));
+export const changed = () => going().length > 0 && settingsChanged([!session.items.some(i => i.split) && 'maxFiles', single() && 'scope', !(single() && !session.zipName) && 'zip']);
 /** Falta pulsar «Comprimir». */
 export const awaiting = () => session.stopped || newcomers().length > 0 || changed();
 /** El menor tamaño con el que se lee bien, según el análisis. */
@@ -199,8 +204,9 @@ export const readable = it => Math.min(it.orig, up(Math.max(it.floor, it.textFlo
 export function fitsAlready() {
   const L = live(), sum = L.reduce((s, i) => s + i.orig, 0), { limit, scope, other, ocr, pdfa } = settings;
   if (ocr || pdfa || L.some(i => i.go)) return false;
-  const each = L.every(i => i.orig <= (scope === 'each' || L.length === 1 ? limit : other || Infinity));
-  return each && (scope === 'each' ? sum <= (other || Infinity) : sum <= limit * (scope === 'zip' ? .97 : 1));
+  const most = other || Infinity, all = sum + wrapping(L, settings);
+  if (L.length === 1) return all <= Math.min(limit, most);
+  return L.every(i => i.orig <= (scope === 'each' ? limit : most)) && all <= (scope === 'each' ? most : limit);
 }
 /** Aplica los ajustes a todos los archivos. */
 export function start() {
@@ -329,7 +335,7 @@ async function compress(it, stale) {
 export function stop() { run++; session.stopped = true; session.working = false; session.items.forEach(i => { i.busy = null; quit(i); }); emit(); }
 
 /* ---------- Añadir, quitar, unir ---------- */
-const remember = () => { session.undo = { items: session.items, zipName: session.zipName, selected: session.selected, stopped: session.stopped }; };
+const remember = () => { session.undo = { items: session.items, zipName: session.zipName, selected: session.selected, stopped: session.stopped, scope: settings.scope }; };
 
 export async function addFiles(list) {
   const all = [...list];
@@ -343,8 +349,7 @@ export async function addFiles(list) {
     session.note = msg('busy.zip'); session.opening = true; begin(); emit();
     try {
       files.push(...await expandZip(f));
-      session.zipName ||= f.name;
-      if (!session.items.length) settings.scope = 'zip'; // no se guarda: vuelve a su sitio al vaciar
+      if (!session.items.length && !session.zipName) { session.zipName = f.name; borrowScope('total'); }
       session.note = null;
     } catch (e) { console.error(e); session.note = errorMsg(e, 'err.zipBroken'); }
   }
@@ -371,17 +376,17 @@ export function clearAll() { remember(); session.items.forEach(quit); session.it
 function reset() {
   run++;
   Object.assign(session, { items: [], selected: null, working: false, stopped: false, accepted: 0, hard: 0, short: false, zipName: null, saved: true });
-  if (settings.scope === 'zip') settings.scope = 'each';
+  returnScope();
   emit();
 }
 export function undo() {
   const u = session.undo; if (!u) return;
-  Object.assign(session, u, { undo: null, note: null });
-  if (session.zipName) settings.scope = applied.scope = 'zip';
+  if (u.zipName && !session.zipName) borrowScope(u.scope);
+  const { scope, ...rest } = u;
+  Object.assign(session, rest, { undo: null, note: null });
   update(false);
 }
 
-const live = () => session.items.filter(i => !i.err);
 export const canMerge = () => !session.working && live().length > 1 && live().every(i => i.type === 'img' || (i.type === 'pdf' && i.check && !i.check.encrypted && !locked(i)));
 export async function mergeAll() {
   const id = ++run, items = live();
@@ -413,7 +418,7 @@ export async function photoToPdf(it) {
 function replaceWith(file, go, note) {
   remember(); session.items.forEach(quit);
   session.items = [newItem(file)]; session.items[0].go = go; session.selected = session.items[0].id; session.zipName = null; session.note = note;
-  for (const s of [settings, applied]) if (s.scope === 'zip') s.scope = 'each';
+  returnScope();
   update();
 }
 
@@ -430,8 +435,8 @@ export function decideAll(kind) {
   undecided().forEach(i => { i.pick = { kind: kind === 'limit' && !canForce(i) ? 'floor' : kind }; });
   update();
 }
-export const acceptTotal = () => { session.accepted = totalCap(); update(); };
-export const forceTotal = () => { session.hard = totalCap(); update(); };
+export const acceptTotal = () => { session.accepted = totalLimit(); update(); };
+export const forceTotal = () => { session.hard = totalLimit(); update(); };
 const free = it => !it.err && !it.pick && !it.split && it.type !== 'other' && !locked(it);
 /** ¿Se puede reducir más el conjunto? ¿Llegaría a caber apretando al máximo? */
 export const totalCanForce = () => session.items.some(i => free(i) && canForce(i));
@@ -440,13 +445,19 @@ export function setFlag(it, patch) { Object.assign(it, patch); it.res = null; if
 export function setProfile(it, profile) { it.profile = profile; if (it.A) applyZones(it, audioZones(it.A, profile)); else { it.measured = false; quit(it); } it.pick = null; update(); }
 
 /* ---------- Salida ---------- */
+/** Lo que venía en un ZIP vuelve a su carpeta con su nombre, salvo que se hayan pedido nombres simples o cortos. */
+function pathOf(path, rules) {
+  if (!path || !(rules.plain || rules.max)) return path;
+  const at = path.lastIndexOf('/') + 1;
+  return path.slice(0, at) + outputName(path.slice(at), rules);
+}
 /** Archivos listos para descargar. Sin argumento, los de toda la lista. */
 function outputs(only = null) {
   const out = [], rules = nameRules();
   for (const it of only ? [only] : session.items) {
     const st = stateOf(it);
     if (st !== 'done' && st !== 'kept') continue;
-    const suffix = t('file.suffix') + (it.check.signed && st === 'done' ? t('file.unsigned') : ''), r = it.res, path = pathOf(it);
+    const suffix = t('file.suffix') + (it.check.signed && st === 'done' ? t('file.unsigned') : ''), r = it.res, path = pathOf(it.file.zipPath, rules);
     if (st === 'kept' || r.zone === 'original') out.push({ name: outputName(it.file.name, rules), size: it.orig, blob: it.file, path });
     else if (r.kind === 'parts') r.parts.forEach((p, k) => out.push({ name: outputName(it.file.name, { ...rules, suffix: `_${k + 1}`, ext: '.pdf' }), size: p.outBytes, blob: p.data, path, part: k + 1 }));
     else out.push({ name: outputName(it.file.name, { ...rules, suffix, ext: outExt(it.file, it.type) }), size: r.outBytes, blob: r.data, path });
@@ -456,11 +467,12 @@ function outputs(only = null) {
 
 /** Lo que se guarda: un archivo suelto o un ZIP. */
 export async function packageFor(only = null) {
-  const files = outputs(only), rules = nameRules();
-  if (!only && zipOn()) return { name: outputName(session.zipName || t('file.bundle') + '.zip', { ...rules, suffix: t('file.suffix'), ext: '.zip' }), blob: await buildZip(files), zip: true };
-  if (files.length === 1) return files[0];
-  const name = only ? outputName(only.file.name, { ...rules, ext: '.zip' }) : t('file.bundle') + '.zip';
-  return { name, blob: await buildZip(files.map(({ name, blob }) => ({ name, blob }))) };
+  const files = outputs(only), rules = nameRules(), all = !only || session.items.length === 1, one = only || (session.items.length === 1 && session.items[0]);
+  if (files.length === 1 && !(all && zipped(1))) return files[0];
+  const name = all && session.zipName ? outputName(session.zipName, { ...rules, suffix: t('file.suffix'), ext: '.zip' }) : one ? outputName(one.file.name, { ...rules, ext: '.zip' }) : t('file.bundle') + '.zip';
+  /* limit: el que tiene que cumplir el ZIP entero, si lo hay. */
+  const limit = !all ? Infinity : live().length > 1 ? totalLimit() : one?.res?.kind === 'parts' ? Infinity : eachLimit();
+  return { name, limit, blob: await buildZip(all ? files : files.map(({ name, blob }) => ({ name, blob }))) };
 }
 
 export function totals() {

@@ -24,8 +24,8 @@ export async function expandZip(file) {
   return out;
 }
 
-/** Lo que ocupa la estructura del ZIP, aparte de los archivos. */
-export const zipOverhead = paths => 150 + paths.reduce((s, p) => s + 130 + 2 * new TextEncoder().encode(p).length, 0);
+/** Lo que ocupa la estructura del ZIP, aparte de los archivos. Las rutas con tildes se guardan dos veces. */
+export const zipOverhead = paths => 150 + paths.reduce((s, p) => { const n = new TextEncoder().encode(p).length; return s + 170 + (n > p.length ? 4 : 2) * n; }, 0);
 
 /** Ruta dentro del ZIP: la original, con la extensión y el número de parte del archivo de salida. */
 function pathFor(f) {
