@@ -3,17 +3,16 @@ import { MAX_LIMIT, MIN_LIMIT, OCR_LANGS, PRESETS } from '../config.js';
 import { t } from '../i18n.js';
 import { $, h, setText } from '../lib/dom.js';
 import { fmtLimit, parseNumber, plainNumber } from '../lib/format.js';
-import { activeExtras, ocrLangs, setSettings, settings } from '../settings.js';
-import { onChange, session, update } from '../session.js';
+import { activeExtras, ocrLangs, revertSettings, setSettings, settings } from '../settings.js';
+import { awaiting, onChange, refresh, start } from '../session.js';
 
 let customOpen = false;
 
-function change(patch, delay = 250) {
-  setSettings(patch);
-  sync();
-  session.items.forEach(i => { i.draft = null; }); // con otro límite, lo que quedó sin aplicar ya no cuenta
-  if (session.items.length) update(delay);
-}
+/** Los mandos no comprimen nada: solo dejan listo lo que hará «Comprimir». */
+function change(patch) { setSettings(patch); sync(); refresh(); }
+
+export function compressNow() { if (validCustom()) start(); }
+export function discardChanges() { customOpen = false; revertSettings(); sync(); refresh(); }
 
 /* ---------- Tamaño ---------- */
 function drawChips() {
@@ -25,20 +24,14 @@ function drawChips() {
     h('input', { type: 'radio', name: 'limit', id: 'sOther', value: 'other', onchange: () => { customOpen = true; sync(); $('#customValue').focus(); $('#customValue').select(); } }),
     h('label', { for: 'sOther' }, t('limit.other'))));
 }
+const customSize = () => Math.round((parseNumber($('#customValue').value) || 0) * Number($('#customUnit').value));
 function readCustom() {
-  const v = parseNumber($('#customValue').value), b = Math.round(v * Number($('#customUnit').value));
-  if (!v) return;
-  if (b < MIN_LIMIT) { $('#customValue').setCustomValidity(t('limit.min')); $('#customValue').reportValidity(); return; }
-  $('#customValue').setCustomValidity('');
-  change({ limit: Math.min(MAX_LIMIT, b) }, 900);
+  const b = customSize();
+  $('#customValue').setCustomValidity(b < MIN_LIMIT ? t('limit.min') : '');
+  if (b >= MIN_LIMIT) change({ limit: Math.min(MAX_LIMIT, b) });
 }
-
-/** Escribe el límite y baja la prensa de la zona de carga: cuanto menos se pide, más baja. */
-function lowerPress() {
-  const k = Math.max(0, Math.min(1, (Math.log10(settings.limit) - 5.3) / 1.7));
-  setText($('#under'), t('limit.under', { b: settings.limit }));
-  $('#drop').style.setProperty('--press', (1 - k).toFixed(3));
-}
+/** Lo escrito a mano tiene que valer: si no, se comprimiría con el límite anterior. */
+function validCustom() { return $('#custom').hidden || $('#customValue').reportValidity(); }
 
 function drawScope() {
   const box = $('#scope'), legend = $('legend', box);
@@ -83,13 +76,14 @@ export function sync() {
   const preset = PRESETS.includes(settings.limit), custom = customOpen || !preset;
   document.getElementById(custom ? 'sOther' : `s${settings.limit}`).checked = true;
   $('#custom').hidden = !custom;
-  if (document.activeElement !== $('#customValue') && document.activeElement !== $('#customUnit')) {
+  if (!custom || (document.activeElement !== $('#customValue') && document.activeElement !== $('#customUnit') && $('#customValue').validity.valid)) {
+    $('#customValue').setCustomValidity('');
     const mb = settings.limit >= 1e6;
     $('#customUnit').value = mb ? '1000000' : '1000';
     $('#customValue').value = plainNumber(settings.limit / (mb ? 1e6 : 1e3));
   }
   document.getElementById(`scope-${settings.scope}`).checked = true;
-  lowerPress();
+  setText($('#under'), t('limit.under', { b: settings.limit }));
   refs.otherRow.hidden = settings.scope === 'zip';
   setText(refs.otherLabel, t(settings.scope === 'total' ? 'opt.otherEach' : 'opt.otherTotal'));
   put(refs.other, settings.other ? plainNumber(settings.other / 1e6) : '');
@@ -111,6 +105,9 @@ export function initLimits() {
   });
   $('#customValue').addEventListener('input', readCustom);
   $('#customUnit').addEventListener('change', readCustom);
+  $('#customValue').addEventListener('change', validCustom);
+  /* Intro en un tamaño equivale a pulsar «Comprimir». */
+  $('.controls').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#customValue, #chips input, #scope input') && awaiting()) { e.preventDefault(); compressNow(); } });
   let scope = settings.scope;
   onChange(() => { if (settings.scope !== scope) { scope = settings.scope; sync(); } });
 }

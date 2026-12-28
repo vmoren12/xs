@@ -1,13 +1,14 @@
 /* La lista de archivos y su cola de trabajo: revisar → medir → repartir el límite → comprimir.
+   Al cargarlos solo se revisan. Se comprimen al pulsar «Comprimir» (start), con los ajustes de ese momento (applied).
    Siempre se comprime desde el original (item.file), nunca desde un resultado anterior. */
 import { MARGIN, STALE } from './config.js';
 import { errorMsg, msg, t } from './i18n.js';
-import { nameRules, settings } from './settings.js';
+import { applied, applySettings, nameRules, ocrLangs, settings, settingsChanged } from './settings.js';
 import { outputName, uniqueNames } from './lib/format.js';
 import { sleep } from './lib/dom.js';
 import { analyze, check, press } from './core/engine.js';
 import { audioZones } from './core/audio.js';
-import { heavyLimit } from './core/device.js';
+import { heavyLimit, studyLimit } from './core/device.js';
 import { outExt, typeOf } from './core/filetypes.js';
 import { mergeToPdf } from './core/pdf-merge.js';
 import { canSplit, pressSplit } from './core/pdf-split.js';
@@ -17,7 +18,7 @@ import { buildZip, expandZip, zipOverhead } from './core/zip.js';
 export const session = {
   items: [],
   selected: null,
-  /** true mientras la cola trabaja. */
+  /** true mientras la cola comprime. Revisar y analizar por adelantado no cuenta: no bloquea nada. */
   working: false,
   /** true mientras se abre un ZIP o se crea un ejemplo, antes de que haya archivos en la lista. */
   opening: false,
@@ -33,7 +34,7 @@ export const session = {
   saved: true
 };
 
-let run = 0, seq = 0, timer = 0, batch = new Set(), reached = 0;
+let run = 0, seq = 0, batch = new Set(), reached = 0;
 const listeners = new Set();
 export const onChange = fn => listeners.add(fn);
 const emit = (what = 'all', item = null) => listeners.forEach(fn => fn(what, item));
@@ -43,6 +44,12 @@ function newItem(file) {
   const type = typeOf(file), other = !type || type === 'zip', orig = other && file.packed ? Math.min(file.size, file.packed) : file.size;
   return {
     id: ++seq, file, type: other ? 'other' : type, orig, check: other ? {} : null, A: null, measured: false,
+    /** Ya se ha pedido comprimirlo. Hasta entonces no cuenta en el reparto. */
+    go: false,
+    /** Análisis en marcha. Lo comparten el de por adelantado y el de la cola. */
+    job: null, studied: false,
+    /** Hay que medirlo antes de saber si cabe. */
+    due: false,
     safe: orig, floor: orig, min: orig, textFloor: 0, pages: 0, scanPages: null, canSplit: false,
     /** Lo que la persona ha decidido: null (automático) o { kind: 'safe' | 'floor' | 'limit' | 'size', size }.
         aim es lo que se pidió a mano. */
@@ -58,6 +65,8 @@ function newItem(file) {
 }
 const dropAnalysis = it => { try { it.A?.pdf?.destroy(); } catch { /* ya estaba cerrado */ } it.A = null; };
 const byId = id => session.items.find(i => i.id === id);
+const going = () => session.items.filter(i => i.go);
+const quit = it => { if (it.job) it.job.off = true; it.job = null; };
 export const selected = () => byId(session.selected) || null;
 
 /** Firmado y sin permiso para romper la firma: no se toca. */
@@ -65,16 +74,16 @@ export const locked = it => !it.err && !!it.check?.signed && !it.breakSignature;
 export const lockedTooBig = it => locked(it) && it.orig > eachCap();
 
 /* ---------- Límites ---------- */
-export const zipOn = () => settings.scope === 'zip' && session.items.length > 0;
+export const zipOn = () => applied.scope === 'zip' && session.items.length > 0;
 const pathOf = it => it.file.zipPath || it.file.name;
 export function totalCap() {
-  if (zipOn()) return Math.max(1000, settings.limit - zipOverhead(session.items.map(pathOf)));
-  return settings.scope === 'each' ? settings.other || Infinity : settings.limit;
+  if (zipOn()) return Math.max(1000, applied.limit - zipOverhead(going().map(pathOf)));
+  return applied.scope === 'each' ? applied.other || Infinity : applied.limit;
 }
 /** Límite de cada archivo. El total solo cuenta como tal si hay un único archivo: con varios, se reparte. */
 export function eachCap() {
-  const own = zipOn() ? Infinity : settings.scope === 'each' ? settings.limit : settings.other || Infinity;
-  return session.items.length > 1 ? own : Math.min(totalCap(), own);
+  const own = zipOn() ? Infinity : applied.scope === 'each' ? applied.limit : applied.other || Infinity;
+  return going().length > 1 ? own : Math.min(totalCap(), own);
 }
 
 const up = b => Math.ceil(b / MARGIN);
@@ -82,7 +91,7 @@ const flatPages = it => it.check?.pages || it.pages || 1;
 /** Bytes que añadirán OCR y PDF/A. */
 const extra = it => it.type !== 'pdf' || locked(it) || !it.check ? 0 : reserve(it.check, it.flat ? flatPages(it) : it.scanPages ?? flatPages(it), it.flat);
 const base = it => (it.flat ? Math.max(it.orig, flatPages(it) * 350e3) : it.orig) + extra(it);
-const optKey = it => `${it.type === 'pdf' && wantsExtras(it.check) ? `${+settings.ocr}${+settings.pdfa}${(settings.ocrLangs || []).join()}` : ''}|${+it.flat}|${it.split ? settings.maxFiles || 1 : ''}|${it.type === 'aud' ? it.profile : ''}`;
+const optKey = it => `${it.type === 'pdf' && wantsExtras(it.check) ? `${+applied.ocr}${+applied.pdfa}${applied.ocr ? ocrLangs(applied).join() : ''}` : ''}|${+it.flat}|${it.split ? applied.maxFiles || 1 : ''}|${it.type === 'aud' ? it.profile : ''}`;
 
 /** Tamaños de referencia del elemento, con lo que haya que añadirle. */
 function bounds(it, P) {
@@ -108,6 +117,7 @@ function allocate() {
   for (const it of session.items) {
     it.decide = false;
     if (it.err) { it.cap = it.eff = 0; continue; }
+    if (!it.go) { it.cap = it.eff = it.orig; continue; }
     if (!it.check || locked(it) || it.type === 'other') { it.cap = it.eff = it.orig; R -= it.orig; continue; }
     bounds(it, P);
     if (it.split) { it.cap = it.eff = Math.min(P, it.orig); R -= sizeOf(it); continue; }
@@ -152,17 +162,19 @@ const levelFor = it => {
 /** El resultado sigue valiendo si cabe en el tamaño actual y no se ha ganado un margen apreciable. A mano, cada cambio cuenta. */
 const fresh = it => !!it.res && it.resKey === optKey(it) && (it.split || it.resCap === it.eff || (it.pick?.kind !== 'size' && it.res.outBytes <= it.eff && it.eff <= it.resCap * 1.03));
 
-const needsPress = it => !it.err && it.check && !untouched(it) && !fresh(it);
+const needsPress = it => it.go && !it.err && it.check && !untouched(it) && !fresh(it);
 function needsMeasure(it, sum, T, P) {
-  if (it.measured || it.err || !it.check || locked(it) || it.type === 'other') return false;
+  if (!it.go || it.measured || it.err || !it.check || locked(it) || it.type === 'other') return false;
   return base(it) > P || it.pick || it.explore || it.split || it.flat || (sum > T && it.orig > 60e3);
 }
 
-/** 'error' | 'wait' | 'busy' | 'locked' | 'kept' | 'done' */
+/** 'error' | 'new' | 'wait' | 'busy' | 'locked' | 'kept' | 'done' */
 export function stateOf(it) {
   if (it.err) return 'error';
   if (it.busy) return 'busy';
+  if (!it.go) return 'new';
   if (!it.check) return 'wait';
+  if (it.due) return 'wait';
   if (lockedTooBig(it)) return 'locked';
   if (untouched(it)) return 'kept';
   return fresh(it) ? 'done' : 'wait';
@@ -171,8 +183,32 @@ export const result = it => stateOf(it) === 'done' ? it.res : null;
 export const sizeOf = it => it.err ? 0 : fresh(it) && !untouched(it) ? it.res.outBytes : Math.min(it.eff, it.orig);
 export const overLimit = it => { const r = result(it), P = eachCap(); return r?.kind === 'parts' ? r.parts.some(p => p.outBytes > P) : (r ? r.outBytes : it.orig) > P; };
 
-const isPending = it => ['wait', 'busy'].includes(stateOf(it));
+const isPending = it => it.go && ['wait', 'busy'].includes(stateOf(it));
 export const isBusy = () => session.working || session.opening;
+
+/* ---------- Antes de comprimir ---------- */
+/** Cargados y aún sin comprimir. */
+export const newcomers = () => session.items.filter(i => !i.go && !i.err);
+/** Hay resultados, pero los mandos marcan otra cosa. */
+export const changed = () => session.items.some(i => i.go && !i.err) && settingsChanged(session.items.some(i => i.split));
+/** Falta pulsar «Comprimir». */
+export const awaiting = () => session.stopped || newcomers().length > 0 || changed();
+/** El menor tamaño con el que se lee bien, según el análisis. */
+export const readable = it => Math.min(it.orig, up(Math.max(it.floor, it.textFloor)));
+/** Con lo que marcan los mandos, ¿caben todos sin tocarlos? */
+export function fitsAlready() {
+  const L = live(), sum = L.reduce((s, i) => s + i.orig, 0), { limit, scope, other, ocr, pdfa } = settings;
+  if (ocr || pdfa || L.some(i => i.go)) return false;
+  const each = L.every(i => i.orig <= (scope === 'each' || L.length === 1 ? limit : other || Infinity));
+  return each && (scope === 'each' ? sum <= (other || Infinity) : sum <= limit * (scope === 'zip' ? .97 : 1));
+}
+/** Aplica los ajustes a todos los archivos. */
+export function start() {
+  applySettings();
+  session.items.forEach(i => { i.go = true; i.draft = null; }); // con otro límite, lo que quedó a medias en la barra ya no cuenta
+  session.note = null;
+  update();
+}
 
 const begin = () => { batch = new Set(session.items.filter(isPending)); reached = 0; };
 /** Avance de la tanda en curso, de 0 a 1. Cada archivo pasa por revisar, medir y comprimir. Nunca retrocede. */
@@ -187,24 +223,35 @@ export function advance() {
 }
 
 /* ---------- Cola ---------- */
-export function update(delay = 0) {
-  clearTimeout(timer);
-  if (delay) { run++; timer = setTimeout(update, delay); return; }
-  session.stopped = false;
+/** @param {boolean} resume si la cola está parada, ¿continúa? */
+export function update(resume = true) {
+  if (resume) session.stopped = false;
   work();
 }
 async function work() {
   const id = ++run, stale = () => id !== run;
   session.items.forEach(i => { i.busy = null; });
-  session.working = true; session.saved = false;
   allocate();
-  begin(); emit();
+  const due = nextToMeasure() || nextToPress() || going().find(i => !i.check && !i.err);
+  session.working = !session.stopped && !!due;
+  if (session.working) { session.saved = false; begin(); }
+  emit();
   try {
     for (const it of session.items) if (!it.check && !it.err) { await step(it, msg('busy.check'), stale, () => inspect(it)); if (stale()) return; allocate(); emit(); }
-    for (let it; (it = nextToMeasure());) { await step(it, msg('busy.measure'), stale, () => measure(it, stale)); if (stale()) return; allocate(); emit(); }
-    for (let it; (it = nextToPress());) { await step(it, msg('busy.press'), stale, () => compress(it, stale)); if (stale()) return; allocate(); emit(); }
+    for (let it; session.working && (it = nextToMeasure());) { await step(it, msg('busy.measure'), stale, () => measure(it, stale)); if (stale()) return; allocate(); emit(); }
+    for (let it; session.working && (it = nextToPress());) { await step(it, msg('busy.press'), stale, () => compress(it, stale)); if (stale()) return; allocate(); emit(); }
   } finally {
     if (!stale()) { session.working = false; emit(); }
+  }
+  study(stale);
+}
+/** Mientras se elige el límite, averigua en segundo plano hasta dónde se puede reducir cada archivo. */
+async function study(stale) {
+  const next = () => first(newcomers().filter(i => i.check && !i.measured && !i.studied && !i.check.signed && i.type !== 'other' && i.orig > 60e3 && i.orig <= studyLimit()));
+  for (let it; !stale() && !session.stopped && (it = next());) {
+    try { const done = look(it); emit('busy', it); await done; }
+    catch (e) { if (e !== STALE) console.warn(e); if (stale()) return; } // si de verdad falla, ya se dirá al comprimir
+    it.studied = true;
   }
 }
 async function step(it, message, stale, fn) {
@@ -220,20 +267,39 @@ async function step(it, message, stale, fn) {
 const first = list => list.find(i => i.id === session.selected) || list[0];
 function nextToMeasure() {
   const P = eachCap(), T = totalCap(), sum = session.items.reduce((s, i) => s + (i.err ? 0 : Math.min(base(i), P)), 0);
-  return first(session.items.filter(i => needsMeasure(i, sum, T, P)));
+  session.items.forEach(i => { i.due = needsMeasure(i, sum, T, P); });
+  return first(session.items.filter(i => i.due));
 }
 const nextToPress = () => first(session.items.filter(needsPress));
 
 async function inspect(it) {
-  const c = await check(it.file, it.type);
+  const c = await (it.looking ||= check(it.file, it.type));
   it.check = c;
   if (c.needsPassword) it.err = msg('err.password');
 }
 const progress = (it, stale) => (p, m) => { if (stale()) throw STALE; if (m) { it.busy = m; emit('busy', it); } };
 
 async function measure(it, stale) {
-  const A = await analyze(it.file, it.type, progress(it, stale), stale, it.profile);
-  if (stale()) { A.pdf?.destroy(); throw STALE; }
+  await look(it);
+  if (stale()) throw STALE;
+}
+/** Analiza un archivo. Si ya se estaba haciendo, espera a ese mismo análisis. */
+function look(it) {
+  if (it.job) return it.job.done;
+  const job = it.job = { off: false }, off = () => job.off;
+  const tell = (p, m) => { if (job.off) throw STALE; if (m && it.busy) { it.busy = m; emit('busy', it); } };
+  job.done = (async () => {
+    try {
+      const A = await analyze(it.file, it.type, tell, off, it.profile);
+      if (job.off) { A.pdf?.destroy(); throw STALE; }
+      store(it, A);
+    } finally { if (it.job === job) it.job = null; }
+    if (!session.working) { allocate(); emit(); }
+  })();
+  job.done.catch(() => {}); // quien lo espera ya recibe el error
+  return job.done;
+}
+function store(it, A) {
   dropAnalysis(it);
   it.A = A; it.measured = true; it.pages = A.pages; it.canSplit = canSplit(A);
   if (A.kind === 'pdf') it.scanPages = A.encrypted ? 0 : A.scan.length;
@@ -253,17 +319,17 @@ async function compress(it, stale) {
   const A = { ...(it.A || await analyze(it.file, it.type, tick, stale, it.profile)), check: it.check, flat: it.flat, cap: it.eff, fine: it.pick?.kind === 'size' };
   try {
     if (A.kind === 'pdf' && it.scanPages == null) it.scanPages = A.encrypted ? 0 : A.scan.length;
-    const r = it.split ? await pressSplit(A, settings.maxFiles, tick, stale) : await press(A, levelFor(it), tick, stale);
+    const r = it.split ? await pressSplit(A, applied.maxFiles, tick, stale) : await press(A, levelFor(it), tick, stale);
     if (stale()) throw STALE;
     if (it.split && r.kind !== 'parts') { it.split = false; it.resKey = optKey(it); } else it.resKey = key;
     it.res = r; it.resCap = A.cap;
   } finally { if (!kept) A.pdf?.destroy(); }
 }
 
-export function stop() { run++; clearTimeout(timer); session.stopped = true; session.working = false; session.items.forEach(i => { i.busy = null; }); emit(); }
+export function stop() { run++; session.stopped = true; session.working = false; session.items.forEach(i => { i.busy = null; quit(i); }); emit(); }
 
 /* ---------- Añadir, quitar, unir ---------- */
-const remember = () => { session.undo = { items: session.items, zipName: session.zipName, selected: session.selected }; };
+const remember = () => { session.undo = { items: session.items, zipName: session.zipName, selected: session.selected, stopped: session.stopped }; };
 
 export async function addFiles(list) {
   const all = [...list];
@@ -290,29 +356,29 @@ export async function addFiles(list) {
   session.undo = null;
   session.items = [...session.items, ...items];
   if (!selected()) session.selected = items[0].id;
-  update();
+  update(false);
 }
 
 export function removeItem(it) {
-  remember();
+  remember(); quit(it);
   const i = session.items.indexOf(it);
   session.items = session.items.filter(x => x !== it);
   if (session.selected === it.id) session.selected = (session.items[i] || session.items[i - 1])?.id ?? null;
   session.note = msg('note.removed', { name: it.file.name });
-  session.items.length ? update() : reset();
+  session.items.length ? update(false) : reset();
 }
-export function clearAll() { remember(); session.items = []; session.note = msg('note.cleared'); reset(); }
+export function clearAll() { remember(); session.items.forEach(quit); session.items = []; session.note = msg('note.cleared'); reset(); }
 function reset() {
-  run++; clearTimeout(timer);
-  Object.assign(session, { items: [], selected: null, working: false, accepted: 0, hard: 0, short: false, zipName: null, saved: true });
+  run++;
+  Object.assign(session, { items: [], selected: null, working: false, stopped: false, accepted: 0, hard: 0, short: false, zipName: null, saved: true });
   if (settings.scope === 'zip') settings.scope = 'each';
   emit();
 }
 export function undo() {
   const u = session.undo; if (!u) return;
   Object.assign(session, u, { undo: null, note: null });
-  if (session.zipName) settings.scope = 'zip';
-  update();
+  if (session.zipName) settings.scope = applied.scope = 'zip';
+  update(false);
 }
 
 const live = () => session.items.filter(i => !i.err);
@@ -323,7 +389,7 @@ export async function mergeAll() {
   try {
     const f = await mergeToPdf(items, t('file.merged') + '.pdf');
     if (id !== run) return;
-    replaceWith([f], msg('note.merged', { n: items.length }));
+    replaceWith(f, items.every(i => i.go), msg('note.merged', { n: items.length }));
   } catch (e) {
     if (id !== run) return;
     console.error(e); session.working = false; session.note = msg('err.merge'); emit();
@@ -336,18 +402,18 @@ export async function photoToPdf(it) {
     const f = await mergeToPdf([it], it.file.name.replace(/\.[^.]+$/, '') + '.pdf');
     if (id !== run) return;
     if (it.file.zipPath) f.zipPath = it.file.zipPath.replace(/\.[^./]+$/, '') + '.pdf';
-    remember();
-    const n = newItem(f);
+    remember(); quit(it);
+    const n = newItem(f); n.go = it.go;
     session.items = session.items.map(i => i === it ? n : i);
     if (session.selected === it.id) session.selected = n.id;
     session.note = msg('note.converted');
     update();
   } catch (e) { if (id !== run) return; console.error(e); it.busy = null; session.note = errorMsg(e, 'err.merge'); update(); }
 }
-function replaceWith(files, note) {
-  remember();
-  session.items = files.map(newItem); session.selected = session.items[0].id; session.zipName = null; session.note = note;
-  if (settings.scope === 'zip') settings.scope = 'each';
+function replaceWith(file, go, note) {
+  remember(); session.items.forEach(quit);
+  session.items = [newItem(file)]; session.items[0].go = go; session.selected = session.items[0].id; session.zipName = null; session.note = note;
+  for (const s of [settings, applied]) if (s.scope === 'zip') s.scope = 'each';
   update();
 }
 
@@ -371,7 +437,7 @@ const free = it => !it.err && !it.pick && !it.split && it.type !== 'other' && !l
 export const totalCanForce = () => session.items.some(i => free(i) && canForce(i));
 export const totalReachable = () => session.items.reduce((s, i) => s + (i.err ? 0 : free(i) ? Math.min(i.mn, i.hi) : i.eff), 0) <= totalCap();
 export function setFlag(it, patch) { Object.assign(it, patch); it.res = null; if ('breakSignature' in patch) it.err = null; if ('split' in patch) it.pick = null; update(); }
-export function setProfile(it, profile) { it.profile = profile; if (it.A) applyZones(it, audioZones(it.A, profile)); else it.measured = false; it.pick = null; update(); }
+export function setProfile(it, profile) { it.profile = profile; if (it.A) applyZones(it, audioZones(it.A, profile)); else { it.measured = false; quit(it); } it.pick = null; update(); }
 
 /* ---------- Salida ---------- */
 /** Archivos listos para descargar. Sin argumento, los de toda la lista. */

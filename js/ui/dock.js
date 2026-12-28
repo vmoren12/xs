@@ -3,13 +3,28 @@ import { t, tr } from '../i18n.js';
 import { $, h, replaceKeepingFocus, setText } from '../lib/dom.js';
 import { fmt, saved } from '../lib/format.js';
 import { settings } from '../settings.js';
-import { acceptTotal, advance, canForce, canMerge, decideAll, eachCap, forceTotal, isBusy, lockedTooBig, mergeAll, onChange, select, session, sizeOf, stop, totalCanForce, totalCap, totalReachable, totals, undecided, undo, update, zipOn } from '../session.js';
+import { acceptTotal, advance, awaiting, canForce, canMerge, changed, decideAll, eachCap, fitsAlready, forceTotal, isBusy, lockedTooBig, mergeAll, newcomers, onChange, select, session, sizeOf, stop, totalCanForce, totalCap, totalReachable, totals, undecided, undo, zipOn } from '../session.js';
 import { isTextLoss } from './describe.js';
 import { download } from './download.js';
+import { compressNow, discardChanges } from './limits.js';
 
 const btn = (k, label, onclick, soft) => h('button', { class: soft ? 'btn soft' : 'btn', type: 'button', 'data-k': k, onclick }, label);
 const link = (k, label, onclick) => h('button', { class: 'link', type: 'button', 'data-k': k, onclick }, label);
 const text = (main, ...small) => h('p', { class: 'dock-text' }, main, small.filter(Boolean).map(x => h('small', {}, x)));
+
+/** Falta comprimir: qué se va a hacer y el botón para hacerlo. */
+let drawn = '', pressed = 0;
+function setup() {
+  const n = session.items.filter(i => !i.err).length, fresh = newcomers().length, { limit: b, scope } = settings;
+  const hints = [session.stopped && t('dock.stopped'), changed() && t('dock.changed'), fresh > 0 && fresh < n && t('dock.added', { n: fresh }), fitsAlready() && t('dock.fits', { n })];
+  const main = t('dock.ready', { n, b, scope }), label = t(session.stopped && !fresh && !changed() ? 'act.resume' : 'act.compress'), back = changed(), merge = canMerge();
+  /* Mientras se revisan los archivos llegan muchos avisos: si nada cambia, no se rehace, o se perdería la pulsación. */
+  const key = JSON.stringify([main, hints, label, back, merge]);
+  if (key === drawn) return null;
+  drawn = key;
+  return [text(main, ...hints), h('div', { class: 'dock-actions' }, btn('start', label, () => { pressed = performance.now(); compressNow(); }),
+    back && link('discard', t('act.discard'), discardChanges), merge && link('merge', t('act.merge'), mergeAll))];
+}
 
 /** Lo que espera una respuesta: aceptar la sugerencia o apretar más. */
 function decision() {
@@ -62,6 +77,7 @@ function paintWork() {
   work.bar.setAttribute('aria-valuenow', String(p)); work.bar.setAttribute('aria-label', t('dock.progress'));
 }
 function drawWork() {
+  drawn = '';
   if (!work.step.isConnected) replaceKeepingFocus($('#dock .wrap'), work.bar, h('p', { class: 'dock-text' }, work.title, work.step), session.working && h('div', { class: 'dock-actions' }, btn('stop', t('act.stop'), stop, true)));
   paintWork();
 }
@@ -79,16 +95,19 @@ function render() {
   dock.hidden = !on;
   document.body.classList.toggle('loaded', on);
   $('#work').hidden = !on;
-  if (!on) { dock.replaceChildren(); return; }
+  if (!on) { drawn = ''; dock.replaceChildren(); return; }
   if (!dock.firstChild) dock.append(h('div', { class: 'wrap' }));
   dock.classList.toggle('working', isBusy());
   if (isBusy()) { dock.classList.remove('deciding'); drawWork(); return; }
   dock.classList.remove('nudge');
   let body, deciding = false;
-  if (session.stopped) body = [text(t('dock.stopped')), h('div', { class: 'dock-actions' }, btn('resume', t('act.resume'), () => update()))];
-  else { body = decision(); deciding = !!body; body ||= summary(); }
+  if (awaiting()) body = setup();
+  else { drawn = ''; body = decision(); deciding = !!body; body ||= summary(); }
   dock.classList.toggle('deciding', deciding);
+  if (!body) return;
+  const held = dock.contains(document.activeElement);
   replaceKeepingFocus(dock.firstChild, body);
+  if (held && document.activeElement === document.body) $('.btn', dock)?.focus({ preventScroll: true });
 }
 
 /* ---------- Avisos breves ---------- */
@@ -108,6 +127,8 @@ function toast() {
 }
 
 export function initDock() {
+  /* «Comprimir», «Parar» y «Descargar» comparten sitio: la segunda pulsación de un doble clic no cuenta. */
+  $('#dock').addEventListener('click', e => { if (performance.now() - pressed < 500) { e.preventDefault(); e.stopPropagation(); } }, true);
   /* La altura de la base la usan los avisos y la vista previa. */
   new ResizeObserver(([e]) => document.documentElement.style.setProperty('--dock', `${e.target.offsetHeight}px`)).observe($('#dock'));
   onChange(what => { if (what === 'busy') { paintWork(); return; } render(); toast(); });

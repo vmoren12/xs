@@ -2,7 +2,7 @@
 import { t } from '../i18n.js';
 import { $, h, replaceKeepingFocus, setText } from '../lib/dom.js';
 import { duration, fmt, outputName } from '../lib/format.js';
-import { nameRules, setSettings, settings } from '../settings.js';
+import { applied, nameRules, setSettings } from '../settings.js';
 import { choose, eachCap, locked, onChange, photoToPdf, result, selected, session, setFlag, setProfile, stateOf, totalCap, update } from '../session.js';
 import { mountCompare } from './compare.js';
 import { isTextLoss, notes, status } from './describe.js';
@@ -15,7 +15,7 @@ let mounted = { id: null, res: undefined, lang: '' }, unmount = () => {};
 
 /* ---------- Niveles ---------- */
 function levels(it) {
-  if (it.type === 'other' || it.split || locked(it) || !it.measured || it.err || it.mn > it.top * .97) return [];
+  if (!it.go || it.type === 'other' || it.split || locked(it) || !it.measured || it.err || it.mn > it.top * .97) return [];
   const L = [], add = (kind, size, label, extra = {}) => L.push({ kind, size, label, ...extra });
   const each = isFinite(eachCap()) && it.hi < it.top, shared = isFinite(totalCap()) && session.items.length > 1;
   if (shared && !it.pick && !it.decide) add(null, it.eff, 'lvl.limit');
@@ -31,7 +31,7 @@ const isActive = (it, l) => it.pick ? l.kind === it.pick.kind : it.decide ? !!l.
 function drawLevels(it) {
   const st = stateOf(it), L = levels(it);
   if (it.type === 'aud' && !it.err) parts.audio.replaceChildren(drawProfile(it)); else parts.audio.replaceChildren();
-  if (!L.length && !(it.measured && it.mn < it.top * .97 && !it.split && !locked(it) && it.type !== 'other' && !it.err)) {
+  if (!L.length && !(it.go && it.measured && it.mn < it.top * .97 && !it.split && !locked(it) && it.type !== 'other' && !it.err)) {
     const can = st === 'kept' && !it.measured && it.type !== 'other' && !locked(it) && it.orig > 6e4;
     parts.fine.replaceChildren();
     replaceKeepingFocus(parts.levels, can && h('div', {}, h('button', { class: 'btn soft', type: 'button', 'data-k': 'more', onclick: () => { it.explore = true; update(); } }, t('lvl.more'))));
@@ -64,12 +64,12 @@ function drawActions(it) {
   const link = (k, fn) => L.push(h('button', { class: 'link', type: 'button', 'data-k': k, onclick: fn }, t(k)));
   if (st === 'locked') L.push(h('button', { class: 'btn', type: 'button', 'data-k': 'unsign', onclick: () => setFlag(it, { breakSignature: true }) }, t('act.unsign')));
   if ((st === 'done' || st === 'kept') && session.items.length > 1) L.push(h('button', { class: 'btn', type: 'button', 'data-k': 'dl', onclick: () => download(it) }, r?.kind === 'parts' ? t('act.downloadParts', { n: r.parts.length }) : t(st === 'kept' || r.zone === 'original' ? 'act.downloadOriginal' : 'act.download')));
-  if (st === 'kept' && locked(it) && it.type === 'pdf' && (settings.ocr || settings.pdfa)) link('act.unsign', () => setFlag(it, { breakSignature: true }));
+  if (st === 'kept' && locked(it) && it.type === 'pdf' && (applied.ocr || applied.pdfa)) link('act.unsign', () => setFlag(it, { breakSignature: true }));
   if (it.split) link('act.unsplit', () => setFlag(it, { split: false }));
-  else if (it.type === 'pdf' && c.pages > 1 && !c.encrypted && !locked(it) && !it.err && isFinite(eachCap()) && it.orig > eachCap()) link('act.split', () => setFlag(it, { split: true }));
+  else if (it.go && it.type === 'pdf' && c.pages > 1 && !c.encrypted && !locked(it) && !it.err && isFinite(eachCap()) && it.orig > eachCap()) link('act.split', () => setFlag(it, { split: true }));
   if (r?.canFlat && !it.flat) link('act.flat', () => setFlag(it, { flat: true }));
   if (r?.ocr?.n) link('act.text', () => saveText(it));
-  if (it.type === 'pdf' && !settings.ocr && it.scanPages > 0 && !c.encrypted && !locked(it)) link('act.ocr', () => { setSettings({ ocr: true }); syncLimits(); update(); });
+  if (it.go && it.type === 'pdf' && !applied.ocr && it.scanPages > 0 && !c.encrypted && !locked(it)) link('act.ocr', () => { setSettings({ ocr: true }); applied.ocr = true; syncLimits(); update(); });
   if (it.type === 'img' && idle && !it.err) link('act.toPdf', () => photoToPdf(it));
   if (it.err && it.split) link('act.unsplit', () => setFlag(it, { split: false, err: null }));
   replaceKeepingFocus(parts.actions, L);
@@ -109,13 +109,13 @@ function render() {
   if (!it) { unmount(); unmount = () => {}; mounted = { id: null }; parts.stage.replaceChildren(); return; }
   setText(parts.name, it.file.name);
   drawStatus(it);
-  const st = stateOf(it), res = result(it), lang = document.documentElement.lang;
+  const st = stateOf(it), res = result(it), lang = document.documentElement.lang, pages = it.type === 'off' ? it.go : it.check?.pages || it.pages; // lo que cambia la vista del original
   parts.stage.hidden = st === 'error' && !it.info;
   /* Mientras se recalcula, se deja a la vista el resultado anterior. */
-  const settled = st === 'done' || st === 'kept' || mounted.id !== it.id;
-  if (!parts.stage.hidden && settled && (mounted.id !== it.id || mounted.res !== res || mounted.lang !== lang)) {
+  const settled = st === 'done' || st === 'kept' || st === 'new' || mounted.id !== it.id;
+  if (!parts.stage.hidden && settled && (mounted.id !== it.id || mounted.res !== res || mounted.lang !== lang || mounted.pages !== pages)) {
     unmount();
-    mounted = { id: it.id, res, lang };
+    mounted = { id: it.id, res, lang, pages };
     unmount = mountCompare(parts.stage, it, res);
   }
   drawLevels(it);

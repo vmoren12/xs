@@ -3,7 +3,9 @@
 .head .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 24px}
 .head .wrap::before{content:"";grid-area:2/1/3/-1;height:2px;margin-top:16px;background:var(--ink)}
 .top,.limit{display:contents}
-.logo{display:block;grid-area:1/1;height:clamp(52px,8.5vh,72px);width:auto;overflow:visible;fill:var(--ink)}
+.brand{grid-area:1/1;line-height:0}
+body:not(.loaded) :is(.under,.controls){display:none} /* al empezar, solo la prensa */
+.logo{display:block;height:clamp(52px,8.5vh,72px);width:auto;overflow:visible;fill:var(--ink)}
 .logo .steel{fill:var(--steel);stroke:var(--ink);stroke-width:3}
 .logo-a,.logo .stripes{fill:var(--accent)}
 .logo-a{transform-box:fill-box;transform-origin:50% 100%;animation:logo-a .8s var(--press-ease) .15s backwards}
@@ -86,7 +88,7 @@
 
 /* ---------- Zona de carga: la cámara de la prensa ---------- */
 main{flex:1}
-.tray{--y:calc(9% + 27%*var(--press,.4));--pillar:28px;position:relative;z-index:1;height:clamp(230px,40vh,380px);border:2px solid var(--ink);border-top:0;border-radius:0 0 8px 8px;box-shadow:5px 5px 0 var(--ink);
+.tray{--y:20%;--pillar:28px;position:relative;z-index:1;height:clamp(280px,100dvh - 330px,520px);margin-top:28px;border:2px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--ink);
   background:
     linear-gradient(var(--ink),var(--ink)) calc(var(--pillar) - 2px) 0/2px 100% no-repeat,
     linear-gradient(var(--ink),var(--ink)) calc(100% - var(--pillar) + 2px) 0/2px 100% no-repeat,
@@ -113,7 +115,7 @@ main{flex:1}
 @media (hover:hover){.tray-clear:hover{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}}
 @media (hover:hover){.tray:hover{--floor:color-mix(in srgb,var(--accent) 7%,var(--bg))}}
 .dragging .tray{--floor:color-mix(in srgb,var(--accent) 18%,var(--bg));--y:4%} /* la prensa se abre */
-.loaded .tray{display:flex;height:56px;padding-inline:var(--pillar)}
+.loaded .tray{display:flex;height:56px;margin-top:0;border-top:0;border-radius:0 0 8px 8px;padding-inline:var(--pillar)}
 .readout{display:flex;align-items:center;gap:6px 30px;margin:0;padding:0 18px}
 .readout div{display:flex;align-items:baseline;gap:10px}
 .readout dt{font-size:14.5px;color:var(--muted)}
@@ -129,7 +131,8 @@ main{flex:1}
 .loaded .logo{height:44px}
 .loaded .head .wrap::before{margin-top:12px}
 .loaded .under{margin-top:14px;font-size:clamp(22px,6.6vw,30px)}
-.loaded .controls{margin-top:14px;padding-block:10px}
+.loaded .controls{margin-top:14px;padding-block:10px;animation:mount .4s var(--press-ease)}
+@keyframes mount{from{transform:translateY(-22px);opacity:0}}
 .loaded .controls::before,.loaded .controls::after{top:28px}
 @media (min-width:921px){
   .loaded .head .wrap{grid-template-columns:auto minmax(0,1fr) auto}
@@ -324,7 +327,7 @@ main{flex:1}
   .chips{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:6px}
   .chip label{width:100%;padding:0 2px;font-size:12.5px}
   .chip{display:flex}
-  .tray{--pillar:18px;height:clamp(200px,34vh,280px)}
+  .tray{--pillar:18px;height:clamp(240px,100dvh - 400px,420px);margin-top:20px}
   .tray::after{left:14%;right:14%}
   .readout{justify-content:space-between;gap:8px;padding:10px 12px}
   .readout div{display:grid;gap:2px}

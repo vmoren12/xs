@@ -46,6 +46,6 @@ export function previewSource(it, res) {
   if (it.type === 'pdf') return pdfSource(it, changed);
   if (it.type === 'img') return imageSource([[it.file, changed?.data]], 'image');
   if (it.type === 'aud') return { audio: [it.file, changed?.data] };
-  if (it.type === 'off') return changed?.shots?.length ? imageSource(changed.shots.map(x => [x.a, x.b]), 'image') : { empty: changed ? 'cmp.noImages' : 'cmp.none' };
+  if (it.type === 'off') return changed?.shots?.length ? imageSource(changed.shots.map(x => [x.a, x.b]), 'image') : { empty: changed ? 'cmp.noImages' : it.go ? 'cmp.none' : 'cmp.later' };
   return PHOTO_EXT.test(it.file.name) ? imageSource([[it.file, null]], 'image') : { empty: 'cmp.none' };
 }

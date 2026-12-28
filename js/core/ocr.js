@@ -1,7 +1,7 @@
 /* OCR: reconoce el texto de las páginas escaneadas con Tesseract, en un Worker propio. */
 import { STALE } from '../config.js';
 import { AppError, msg } from '../i18n.js';
-import { ocrLangs } from '../settings.js';
+import { applied, ocrLangs } from '../settings.js';
 import { fetchGzip, WORKERS } from './vendor.js';
 import { capScale, release } from './images.js';
 import { renderPage } from './pdf.js';
@@ -66,7 +66,7 @@ function toPgm(canvas) {
 
 /** Devuelve un Map: página → { pdf (capa invisible) | null, text, conf }. */
 export async function recognize(A, pages, tick, stale) {
-  const langs = ocrLangs(), prefix = langs.join('+') + '|', done = cache.get(A.file) || new Map();
+  const langs = ocrLangs(applied), prefix = langs.join('+') + '|', done = cache.get(A.file) || new Map();
   cache.set(A.file, done);
   const todo = pages.filter(i => !done.has(prefix + i));
   if (todo.length) {

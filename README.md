@@ -12,6 +12,12 @@
 
 ![Un PDF escaneado con el tamaño sugerido y la vista previa del antes y el después](docs/captura.png)
 
+## Cómo se usa
+
+1. Suelta los archivos en la prensa. Se revisan y se muestra cuánto pesan, sin comprimir nada todavía.
+2. Elige el tamaño máximo. Mientras tanto, Plaf calcula a partir de qué tamaño se lee bien cada archivo.
+3. Pulsa «Comprimir», compara el resultado con el original y descárgalo.
+
 ## Qué hace
 
 - Reduce PDF, JPG, PNG, WebP, Word, Excel, PowerPoint, EPUB y ZIP hasta el tamaño que elijas, archivo a archivo, en total o dentro de un ZIP.

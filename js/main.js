@@ -1,6 +1,6 @@
 /* Arranque. */
 import { getLang, initLang, setLang } from './i18n.js';
-import { loadSettings } from './settings.js';
+import { applySettings, loadSettings } from './settings.js';
 import { $$ } from './lib/dom.js';
 import { refresh, session } from './session.js';
 import { drawLimits, initLimits } from './ui/limits.js';
@@ -15,6 +15,7 @@ import { initList } from './ui/list.js';
 import { initViewer } from './ui/viewer.js';
 
 loadSettings();
+applySettings();
 initLang();
 initBusy();
 initLimits();
