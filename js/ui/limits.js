@@ -11,6 +11,7 @@ let customOpen = false;
 function change(patch, delay = 250) {
   setSettings(patch);
   sync();
+  session.items.forEach(i => { i.draft = null; }); // con otro límite, lo que quedó sin aplicar ya no cuenta
   if (session.items.length) update(delay);
 }
 

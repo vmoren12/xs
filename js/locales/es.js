@@ -86,6 +86,8 @@ export default {
   'lvl.auto': 'Volver al tamaño automático',
   'lvl.more': 'Comprimir más',
   'lvl.slider': 'Tamaño del archivo',
+  'lvl.apply': p => `Aplicar ${fmt(p.s)}`,
+  'lvl.nearest': p => `Lo más cerca de ${fmt(p.a)} son ${fmt(p.s)}.`,
   'lvl.minus': p => `Reducir ${fmt(p.s)}`,
   'lvl.plus': p => `Aumentar ${fmt(p.s)}`,
 

@@ -45,8 +45,10 @@ function newItem(file) {
     id: ++seq, file, type: other ? 'other' : type, orig, check: other ? {} : null, A: null, measured: false,
     safe: orig, floor: orig, min: orig, textFloor: 0, pages: 0, scanPages: null, canSplit: false,
     /** Lo que la persona ha decidido: null (automático) o { kind: 'safe' | 'floor' | 'limit' | 'size', size }.
-        aim y from vienen de los botones − y +: véase nudgeTo. */
+        aim es lo que se pidió a mano. */
     pick: null,
+    /** Tamaño puesto en la barra y aún sin aplicar. */
+    draft: null,
     explore: false, breakSignature: false, flat: false, split: false, profile: 'voice',
     cap: orig, eff: orig, lo: orig, mn: orig, sf: orig, hi: orig, top: orig, decide: false,
     res: null, resKey: '', resCap: 0, err: null, busy: null
@@ -249,25 +251,11 @@ async function compress(it, stale) {
   const A = { ...(it.A || await analyze(it.file, it.type, tick, stale, it.profile)), check: it.check, flat: it.flat, cap: it.eff, fine: it.pick?.kind === 'size' };
   try {
     if (A.kind === 'pdf' && it.scanPages == null) it.scanPages = A.encrypted ? 0 : A.scan.length;
-    let r = it.split ? await pressSplit(A, settings.maxFiles, tick, stale) : await press(A, levelFor(it), tick, stale);
-    if (it.pick?.from) r = await untilBigger(it, A, r, tick, stale);
+    const r = it.split ? await pressSplit(A, settings.maxFiles, tick, stale) : await press(A, levelFor(it), tick, stale);
     if (stale()) throw STALE;
     if (it.split && r.kind !== 'parts') { it.split = false; it.resKey = optKey(it); } else it.resKey = key;
     it.res = r; it.resCap = A.cap;
   } finally { if (!kept) A.pdf?.destroy(); }
-}
-
-/** Con el botón +, si el tamaño pedido da el mismo resultado que había, sigue hasta el siguiente que exista. */
-async function untilBigger(it, A, r, tick, stale) {
-  const { pick, res: before } = it, step = Math.max(5e3, pick.aim - pick.from), start = performance.now();
-  for (let k = 1; k < 12 && r.outBytes <= pick.from && it.eff < it.top && performance.now() - start < 6000; k++) {
-    if (stale()) throw STALE;
-    pick.aim += step * k; pick.size = up(pick.aim) + extra(it);
-    A.cap = it.eff = pickedCap(it);
-    if (it.eff >= base(it)) break; // ya es el original
-    r = await press(A, levelFor(it), tick, stale);
-  }
-  return r.outBytes < pick.from && before?.outBytes === pick.from && it.resKey === optKey(it) ? before : r; // nunca a menos
 }
 
 export function stop() { run++; clearTimeout(timer); session.stopped = true; session.working = false; session.items.forEach(i => { i.busy = null; }); emit(); }
@@ -363,9 +351,9 @@ function replaceWith(files, note) {
 
 /* ---------- Decisiones ---------- */
 export const select = id => { session.selected = id; emit('select'); };
-export function choose(it, pick, delay = 0) { it.pick = pick; it.split = false; session.note = null; update(delay); }
-/** Mueve el tamaño un poco: aim es lo que debe pesar el resultado y from, al subir, lo que pesa ahora. */
-export const nudgeTo = (it, aim, from = 0) => choose(it, { kind: 'size', size: aim < it.top ? Math.min(up(aim) + extra(it), it.top - 1) : it.top, aim, from }, 600);
+export function choose(it, pick) { it.pick = pick; it.draft = null; it.split = false; session.note = null; update(); }
+/** Tamaño elegido a mano: el resultado pesa eso como mucho. */
+export const chooseSize = (it, aim) => choose(it, { kind: 'size', size: aim < it.top ? Math.min(up(aim) + extra(it), it.top - 1) : it.top, aim });
 export const undecided = () => session.items.filter(i => i.decide);
 /** ¿Se puede bajar más de lo que se sugiere? */
 export const canForce = it => it.mn < it.lo * .97;
