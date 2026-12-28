@@ -8,6 +8,8 @@ export default {
   'page.title': 'Plaf: comprime PDF, fotos y documentos sin subirlos a internet',
   'page.description': 'Elige cuánto debe pesar cada archivo y mira cómo queda antes de descargarlo. PDF, fotos, Word, Excel, PowerPoint, EPUB y ZIP, con OCR y PDF/A. Todo ocurre en tu navegador.',
   'lang.label': 'Idioma',
+  'theme.dark': 'Cambiar al tema oscuro',
+  'theme.light': 'Cambiar al tema claro',
 
   /* Límite */
   'limit.under': p => `Menos de ${fmtLimit(p.b)}`,
@@ -120,6 +122,10 @@ export default {
   'act.unsign': 'Comprimir y perder la firma',
   'act.merge': 'Unir en un PDF',
   'act.clear': 'Vaciar',
+  'act.cancel': 'Cancelar',
+  'clear.title': '¿Vaciar la prensa?',
+  'clear.text': p => `${p.n === 1 ? 'Se quitará el archivo' : `Se quitarán los ${p.n} archivos`} de la lista. ${p.n === 1 ? 'El original no se borra' : 'Los originales no se borran'} de tu dispositivo.`,
+  'clear.unsaved': p => p.n === 1 ? 'Aún no has descargado el resultado.' : 'Aún no has descargado todos los resultados.',
   'act.undo': 'Deshacer',
   'act.stop': 'Parar',
   'act.resume': 'Continuar',

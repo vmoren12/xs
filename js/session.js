@@ -51,7 +51,9 @@ function newItem(file) {
     draft: null,
     explore: false, breakSignature: false, flat: false, split: false, profile: 'voice',
     cap: orig, eff: orig, lo: orig, mn: orig, sf: orig, hi: orig, top: orig, decide: false,
-    res: null, resKey: '', resCap: 0, err: null, busy: null
+    res: null, resKey: '', resCap: 0, err: null, busy: null,
+    /** El último resultado que se ha descargado. */
+    got: null
   };
 }
 const dropAnalysis = it => { try { it.A?.pdf?.destroy(); } catch { /* ya estaba cerrado */ } it.A = null; };

@@ -19,7 +19,7 @@
 - Compara el original y el comprimido de cada archivo, página a página y con lupa, antes de descargar.
 - Divide y une PDF, convierte fotos en PDF, reconoce texto (OCR en español, catalán e inglés) y guarda en PDF/A-2b.
 - Respeta los PDF firmados: no los toca sin permiso.
-- En español e inglés, en móvil y en escritorio. Una vez abierta, funciona sin conexión con los componentes que ya se hayan usado.
+- En español e inglés, con tema claro y oscuro, en móvil y en escritorio. Una vez abierta, funciona sin conexión con los componentes que ya se hayan usado.
 
 ## Límites
 

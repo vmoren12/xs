@@ -8,7 +8,7 @@ const seen = () => { try { return !!localStorage.getItem(KEY); } catch { return 
 
 export function initAbout() {
   const box = $('#about');
-  const open = label => { setText($('#aboutClose'), t(label)); box.showModal(); $('.about-body', box).scrollTop = 0; };
+  const open = label => { setText($('#aboutClose'), t(label)); box.showModal(); $('.plate-body', box).scrollTop = 0; };
   $('#aboutOpen').addEventListener('click', () => open('about.close'));
   $('#aboutClose').addEventListener('click', () => box.close());
   /* Un clic fuera de la placa también la cierra. */

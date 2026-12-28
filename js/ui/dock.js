@@ -3,7 +3,7 @@ import { t, tr } from '../i18n.js';
 import { $, h, replaceKeepingFocus, setText } from '../lib/dom.js';
 import { fmt, saved } from '../lib/format.js';
 import { settings } from '../settings.js';
-import { acceptTotal, advance, canForce, canMerge, clearAll, decideAll, eachCap, forceTotal, isBusy, lockedTooBig, mergeAll, onChange, select, session, sizeOf, stop, totalCanForce, totalCap, totalReachable, totals, undecided, undo, update, zipOn } from '../session.js';
+import { acceptTotal, advance, canForce, canMerge, decideAll, eachCap, forceTotal, isBusy, lockedTooBig, mergeAll, onChange, select, session, sizeOf, stop, totalCanForce, totalCap, totalReachable, totals, undecided, undo, update, zipOn } from '../session.js';
 import { isTextLoss } from './describe.js';
 import { download } from './download.js';
 
@@ -45,7 +45,7 @@ function summary() {
   const label = zipOn() ? t('act.downloadZip') : count === 1 ? t('act.download') : t('act.downloadAll', { n: count });
   return [p, h('div', { class: 'dock-actions' },
     ready > 0 && btn('download', label, () => download(n === 1 ? session.items[0] : null)),
-    canMerge() && link('merge', t('act.merge'), mergeAll), link('clear', t('act.clear'), clearAll))];
+    canMerge() && link('merge', t('act.merge'), mergeAll))];
 }
 
 /* ---------- Avance ---------- */
@@ -85,7 +85,7 @@ function render() {
   if (isBusy()) { dock.classList.remove('deciding'); drawWork(); return; }
   dock.classList.remove('nudge');
   let body, deciding = false;
-  if (session.stopped) body = [text(t('dock.stopped')), h('div', { class: 'dock-actions' }, btn('resume', t('act.resume'), () => update()), link('clear', t('act.clear'), clearAll))];
+  if (session.stopped) body = [text(t('dock.stopped')), h('div', { class: 'dock-actions' }, btn('resume', t('act.resume'), () => update()))];
   else { body = decision(); deciding = !!body; body ||= summary(); }
   dock.classList.toggle('deciding', deciding);
   replaceKeepingFocus(dock.firstChild, body);

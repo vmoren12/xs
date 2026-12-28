@@ -24,13 +24,12 @@
   --press-ease:cubic-bezier(.5,0,.2,1);
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#151617;--panel:#1F2022;--ink:#E7E7E2;--muted:#9B9EA1;--line:#37393C;--steel:#5B5F63;
-    --accent:#FF6B22;--ok:#4DB479;--warn:#E2A720;--bad:#F0583D;
-    --ok-text:#5CC288;--warn-text:#E2A720;--bad-text:#FF7A61;--on-ink-accent:#A63C05;
-    color-scheme:dark;
-  }
+/* js/theme.js pone data-theme: lo elegido con el botón o, si no, lo que use el sistema. */
+:root[data-theme="dark"]{
+  --bg:#151617;--panel:#1F2022;--ink:#E7E7E2;--muted:#9B9EA1;--line:#37393C;--steel:#5B5F63;
+  --accent:#FF6B22;--ok:#4DB479;--warn:#E2A720;--bad:#F0583D;
+  --ok-text:#5CC288;--warn-text:#E2A720;--bad-text:#FF7A61;--on-ink-accent:#A63C05;
+  color-scheme:dark;
 }
 
 *,*::before,*::after{box-sizing:border-box}
