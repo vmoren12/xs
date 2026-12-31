@@ -6,6 +6,9 @@ export const FEATURES = { audio: false };
 export const PRESETS = [5e5, 1e6, 2e6, 5e6];
 export const MIN_LIMIT = 2e4;
 export const MAX_LIMIT = 5e8;
+/** En automático, lo que pesa menos no se toca, y tampoco lo que se reduciría menos de un 10 %. */
+export const AUTO_MIN = 6e4;
+export const AUTO_GAIN = 0.9;
 
 /** 1 MB son 1.000.000 de bytes, y se deja un 2 % de margen bajo el límite pedido. */
 export const MARGIN = 0.98;

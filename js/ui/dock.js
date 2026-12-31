@@ -3,7 +3,7 @@ import { t, tr } from '../i18n.js';
 import { $, h, replaceKeepingFocus, setText } from '../lib/dom.js';
 import { fmt, saved } from '../lib/format.js';
 import { settings } from '../settings.js';
-import { acceptTotal, advance, awaiting, canForce, canMerge, changed, decideAll, eachLimit, fitsAlready, forceTotal, isBusy, lockedTooBig, mergeAll, newcomers, onChange, select, session, sizeOf, stop, totalCanForce, totalLimit, totalReachable, totals, undecided, undo, zipped } from '../session.js';
+import { acceptTotal, advance, awaiting, canForce, canMerge, changed, decideAll, eachLimit, fitsAlready, forceTotal, forecast, isBusy, lockedTooBig, mergeAll, newcomers, onChange, select, session, sizeOf, stop, totalCanForce, totalLimit, totalReachable, totals, undecided, undo, zipped } from '../session.js';
 import { isTextLoss } from './describe.js';
 import { download } from './download.js';
 import { compressNow, discardChanges } from './limits.js';
@@ -12,12 +12,17 @@ const btn = (k, label, onclick, soft) => h('button', { class: soft ? 'btn soft' 
 const link = (k, label, onclick) => h('button', { class: 'link', type: 'button', 'data-k': k, onclick }, label);
 const text = (main, ...small) => h('p', { class: 'dock-text' }, main, small.filter(Boolean).map(x => h('small', {}, x)));
 
+/** En automático no hay límite que decir: se dice en qué quedará. */
+function autoText(n) {
+  const { before: a, after: b, pending } = forecast();
+  return b === null ? t(pending ? 'dock.count' : 'dock.later', { n }) : b < a ? t('dock.goes', { n, a, b }) : t('dock.optimal', { n });
+}
 /** Falta comprimir: qué se va a hacer y el botón para hacerlo. */
 let drawn = '', pressed = 0;
 function setup() {
   const n = session.items.filter(i => !i.err).length, fresh = newcomers().length, { limit: b, scope } = settings;
   const hints = [session.stopped && t('dock.stopped'), changed() && t('dock.changed'), fresh > 0 && fresh < n && t('dock.added', { n: fresh }), fitsAlready() && t('dock.fits', { n })];
-  const main = t('dock.ready', { n, b, each: n > 1 && scope === 'each', zip: zipped(n, settings) }), label = t(session.stopped && !fresh && !changed() ? 'act.resume' : 'act.compress'), back = changed(), merge = canMerge();
+  const main = settings.auto ? autoText(n) : t('dock.ready', { n, b, each: n > 1 && scope === 'each', zip: zipped(n, settings) }), label = t(session.stopped && !fresh && !changed() ? 'act.resume' : 'act.compress'), back = changed(), merge = canMerge();
   /* Mientras se revisan los archivos llegan muchos avisos: si nada cambia, no se rehace, o se perdería la pulsación. */
   const key = JSON.stringify([main, hints, label, back, merge]);
   if (key === drawn) return null;

@@ -17,18 +17,20 @@ export function discardChanges() { customOpen = false; revertSettings(); sync();
 /* ---------- Tamaño ---------- */
 function drawChips() {
   const box = $('#chips'), legend = $('legend', box);
-  box.replaceChildren(legend, ...PRESETS.map(v => h('span', { class: 'chip' },
-    h('input', { type: 'radio', name: 'limit', id: `s${v}`, value: String(v), onchange: () => { customOpen = false; change({ limit: v }); } }),
+  box.replaceChildren(legend, h('span', { class: 'chip auto' },
+    h('input', { type: 'radio', name: 'limit', id: 'sAuto', value: 'auto', onchange: () => { customOpen = false; change({ auto: true }); } }),
+    h('label', { for: 'sAuto' }, t('limit.auto'))), ...PRESETS.map(v => h('span', { class: 'chip' },
+    h('input', { type: 'radio', name: 'limit', id: `s${v}`, value: String(v), onchange: () => { customOpen = false; change({ auto: false, limit: v }); } }),
     h('label', { for: `s${v}` }, fmtLimit(v)))),
   h('span', { class: 'chip' },
-    h('input', { type: 'radio', name: 'limit', id: 'sOther', value: 'other', onchange: () => { customOpen = true; sync(); $('#customValue').focus(); $('#customValue').select(); } }),
+    h('input', { type: 'radio', name: 'limit', id: 'sOther', value: 'other', onchange: () => { customOpen = true; change({ auto: false }); $('#customValue').focus(); $('#customValue').select(); } }),
     h('label', { for: 'sOther' }, t('limit.other'))));
 }
 const customSize = () => Math.round((parseNumber($('#customValue').value) || 0) * Number($('#customUnit :checked').value));
 function readCustom() {
   const b = customSize();
   $('#customValue').setCustomValidity(b < MIN_LIMIT ? t('limit.min') : '');
-  if (b >= MIN_LIMIT) change({ limit: Math.min(MAX_LIMIT, b) });
+  if (b >= MIN_LIMIT) change({ auto: false, limit: Math.min(MAX_LIMIT, b) });
 }
 /** Lo escrito a mano tiene que valer: si no, se comprimiría con el límite anterior. */
 function validCustom() { return $('#custom').hidden || $('#customValue').reportValidity(); }
@@ -75,8 +77,8 @@ function drawSettings() {
 
 const put = (input, value) => { if (document.activeElement !== input) input.value = value; };
 export function sync() {
-  const preset = PRESETS.includes(settings.limit), custom = customOpen || !preset;
-  document.getElementById(custom ? 'sOther' : `s${settings.limit}`).checked = true;
+  const { auto } = settings, custom = !auto && (customOpen || !PRESETS.includes(settings.limit));
+  document.getElementById(auto ? 'sAuto' : custom ? 'sOther' : `s${settings.limit}`).checked = true;
   $('#custom').hidden = !custom;
   if (!custom || (!$('#custom').contains(document.activeElement) && $('#customValue').validity.valid)) {
     $('#customValue').setCustomValidity('');
@@ -85,9 +87,10 @@ export function sync() {
     $('#customValue').value = plainNumber(settings.limit / (mb ? 1e6 : 1e3));
   }
   document.getElementById(`scope-${settings.scope}`).checked = true;
-  setText($('#under'), t('limit.under', { b: settings.limit }));
+  setText($('#under'), auto ? t('limit.asIs') : t('limit.under', { b: settings.limit }));
   /* Con un solo archivo, repartir el límite no significa nada. */
   $('#scope').hidden = session.items.length > 0 && single();
+  $('#scope').disabled = auto; // sin límite no hay nada que repartir, pero se queda para que la fila no salte
   refs.otherRow.hidden = $('#scope').hidden && !settings.other;
   setText(refs.otherLabel, t(settings.scope === 'total' ? 'opt.otherEach' : 'opt.otherTotal'));
   put(refs.other, settings.other ? plainNumber(settings.other / 1e6) : '');

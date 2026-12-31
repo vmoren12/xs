@@ -17,10 +17,12 @@ let mounted = { id: null, res: undefined, lang: '' }, unmount = () => {};
 function levels(it) {
   if (!it.go || it.type === 'other' || it.split || locked(it) || !it.measured || it.err || it.mn > it.top * .97) return [];
   const L = [], add = (kind, size, label, extra = {}) => L.push({ kind, size, label, ...extra });
-  const each = isFinite(eachCap()) && it.hi < it.top, shared = isFinite(totalCap()) && session.items.length > 1;
+  /* En automático manda «sin pérdida visible», salvo que otro límite obligue a menos. */
+  const free = applied.auto && it.hi < it.top && (it.pick ? it.hi : it.eff) >= it.sf - 1;
+  const each = !free && isFinite(eachCap()) && it.hi < it.top, shared = !free && isFinite(totalCap()) && session.items.length > 1;
   if (shared && !it.pick && !it.decide) add(null, it.eff, 'lvl.limit');
   else if (each) add('limit', Math.max(it.mn, it.hi), it.mn > it.hi ? 'lvl.max' : 'lvl.limit');
-  if (it.sf < it.top * .98) add('safe', it.sf, 'lvl.safe');
+  if (it.sf < it.top * .98) add(free ? null : 'safe', it.sf, 'lvl.safe');
   if (it.lo < it.sf * .97 || (it.decide && it.sf >= it.top * .98)) add('floor', it.lo, it.type === 'aud' ? 'lvl.floorAud' : isTextLoss(it) ? 'lvl.floorText' : 'lvl.floor', { suggested: it.decide });
   if (it.decide && !L.some(l => l.suggested)) { const s = L.find(l => l.kind === 'safe'); if (s) s.suggested = true; }
   if (it.pick?.kind === 'size') add('size', it.eff, 'lvl.custom');
@@ -64,7 +66,7 @@ function drawActions(it) {
   const link = (k, fn) => L.push(h('button', { class: 'link', type: 'button', 'data-k': k, onclick: fn }, t(k)));
   if (st === 'locked') L.push(h('button', { class: 'btn', type: 'button', 'data-k': 'unsign', onclick: () => setFlag(it, { breakSignature: true }) }, t('act.unsign')));
   if ((st === 'done' || st === 'kept') && session.items.length > 1) L.push(h('button', { class: 'btn', type: 'button', 'data-k': 'dl', onclick: () => download(it) }, r?.kind === 'parts' ? t('act.downloadParts', { n: r.parts.length }) : t(st === 'kept' || r.zone === 'original' ? 'act.downloadOriginal' : 'act.download')));
-  if (st === 'kept' && locked(it) && it.type === 'pdf' && (applied.ocr || applied.pdfa)) link('act.unsign', () => setFlag(it, { breakSignature: true }));
+  if (st === 'kept' && locked(it) && it.type === 'pdf' && (applied.auto || applied.ocr || applied.pdfa)) link('act.unsign', () => setFlag(it, { breakSignature: true }));
   if (it.split) link('act.unsplit', () => setFlag(it, { split: false }));
   else if (it.go && it.type === 'pdf' && c.pages > 1 && !c.encrypted && !locked(it) && !it.err && isFinite(eachCap()) && it.orig > eachCap()) link('act.split', () => setFlag(it, { split: true }));
   if (r?.canFlat && !it.flat) link('act.flat', () => setFlag(it, { flat: true }));

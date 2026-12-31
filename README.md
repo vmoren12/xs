@@ -15,7 +15,7 @@
 ## Cómo se usa
 
 1. Suelta los archivos en la prensa. Se revisan y se muestra cuánto pesan, sin comprimir nada todavía.
-2. Elige el tamaño máximo. Mientras tanto, Prensit calcula a partir de qué tamaño se lee bien cada archivo.
+2. Déjalo en «Automático», que reduce cada archivo hasta donde no se nota y anuncia en cuánto quedará, o elige un tamaño máximo.
 3. Pulsa «Comprimir», compara el resultado con el original y descárgalo.
 
 ## Qué hace

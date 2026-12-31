@@ -14,6 +14,8 @@ export default {
 
   /* Límite */
   'limit.under': p => `Menos de ${fmtLimit(p.b)}`,
+  'limit.auto': 'Automático',
+  'limit.asIs': 'Sin pérdida visible',
   'limit.sizes': 'Tamaño máximo',
   'limit.other': 'Otro',
   'limit.value': 'Otro tamaño máximo',
@@ -64,6 +66,11 @@ export default {
   'st.study': 'Calculando el mínimo legible…',
   'st.from': p => `Se ${p.img ? 've' : 'lee'} bien a partir de unos ${fmt(p.s)}.`,
   'st.below': p => `Con ${fmtLimit(p.b)} no se ${p.img ? 'vería' : 'leería'} bien. Lo mínimo son unos ${fmt(p.s)}.`,
+  'st.count': 'Calculando cuánto se puede reducir…',
+  'st.goes': p => `Quedará en unos ${fmt(p.s)}.`,
+  'st.optimal': 'Ya está optimizado.',
+  'st.light': 'Ya pesa poco.',
+  'st.same': 'No se ha tocado.',
   'st.kept': 'Ya cabe. No se ha tocado.',
   'st.other': 'Va tal cual: este formato no se comprime.',
   'st.locked': 'Está firmado. Reducirlo anula la firma.',
@@ -145,6 +152,10 @@ export default {
 
   /* Base: decisiones y totales */
   'dock.ready': p => p.each ? `${files(p.n)} a menos de ${fmtLimit(p.b)} cada uno` : `${files(p.n)} ${p.zip ? 'en un ZIP de' : 'a'} menos de ${fmtLimit(p.b)}`,
+  'dock.count': p => `${files(p.n)}. Calculando cuánto se ${p.n === 1 ? 'puede' : 'pueden'} reducir…`,
+  'dock.later': p => `${files(p.n)}. El tamaño final se sabrá al comprimir.`,
+  'dock.goes': p => `${files(p.n)}, de ${fmt(p.a)} a unos ${fmt(p.b)}`,
+  'dock.optimal': p => p.n === 1 ? 'Ya está optimizado. Para reducirlo más, elige un tamaño.' : 'Ya están optimizados. Para reducirlos más, elige un tamaño.',
   'dock.fits': p => p.n === 1 ? 'Ya cabe. Para reducirlo, elige un tamaño menor.' : 'Ya caben. Para reducirlos, elige un tamaño menor.',
   'dock.changed': 'El resultado anterior se conserva hasta que comprimas.',
   'dock.added': p => p.n === 1 ? 'Hay 1 archivo nuevo sin comprimir.' : `Hay ${p.n} archivos nuevos sin comprimir.`,
@@ -298,7 +309,7 @@ export default {
   'about.lead': 'Funciona dentro del navegador, en este dispositivo. Los archivos no se envían a ningún servidor.',
   'about.limits': 'Límites', 'about.start': 'Empezar', 'about.close': 'Cerrar',
   'about.formatsT': 'Formatos', 'about.formats': 'PDF, JPG, PNG, WebP, Word, Excel, PowerPoint, OpenDocument, EPUB y ZIP.',
-  'about.sizeT': 'Tamaño', 'about.size': 'De 20 KB a 500 MB, por archivo o en total. Windows puede mostrar una cifra algo menor: cuenta 1 KB como 1.024 bytes, y aquí son 1.000.',
+  'about.sizeT': 'Tamaño', 'about.size': 'Automático, hasta donde no se nota, o el que elijas: de 20 KB a 500 MB, por archivo o en total. Windows puede mostrar una cifra algo menor: cuenta 1 KB como 1.024 bytes, y aquí son 1.000.',
   'about.qualityT': 'Calidad', 'about.quality': 'Si con el tamaño pedido el documento no se leyera bien, se propone otro. Se puede aceptar o descartar, y comparar el resultado con el original antes de descargarlo.',
   'about.pdfT': 'PDF', 'about.pdf': 'Unir, dividir, reconocer el texto de los escaneados (OCR) y guardar como PDF/A.',
   'about.heavyT': 'Archivos pesados', 'about.heavy': 'No hay un máximo fijo: depende de la memoria del dispositivo. En un ordenador, un PDF escaneado de 200 MB tarda alrededor de un minuto. En un móvil conviene no pasar de 40 MB.',

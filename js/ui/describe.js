@@ -1,7 +1,8 @@
 /* Traduce el estado de un archivo a frases. Una sola fuente para la lista y la vista previa. */
 import { msg, tr } from '../i18n.js';
+import { AUTO_MIN } from '../config.js';
 import { applied, settings } from '../settings.js';
-import { canForce, eachLimit, locked, overLimit, readable, result, session, sizeOf, stateOf, totalLimit } from '../session.js';
+import { autoSize, canForce, eachLimit, locked, overLimit, readable, result, session, sizeOf, stateOf, totalLimit } from '../session.js';
 
 const limitFor = () => isFinite(eachLimit()) ? eachLimit() : totalLimit();
 export const isTextLoss = it => it.type === 'pdf' && it.textFloor > it.floor * 1.02;
@@ -12,7 +13,11 @@ function loaded(it) {
   if (it.type === 'other') return { tone: 'idle', text: tr(msg('st.other')) };
   if (c.pages) L.push(msg('st.pages', { n: c.pages }));
   if (c.signed) L.push(msg('st.signed'));
-  else if (it.measured) {
+  else if (settings.auto && !settings.other) {
+    if (it.orig <= AUTO_MIN) L.push(msg('st.light'));
+    else if (it.measured) L.push(autoSize(it) < it.orig ? msg('st.goes', { s: autoSize(it) }) : msg('st.optimal'));
+    else if (it.job) L.push(msg('st.count'));
+  } else if (it.measured) {
     const s = readable(it), own = settings.scope === 'each' || session.items.length === 1 ? settings.limit : settings.scope === 'total' && settings.other;
     if (s > it.orig * .95) L.push(msg('st.stuck'));
     else if (own && own < s * .99) return { tone: 'ask', text: tr(msg('st.below', { b: own, s, img: it.type === 'img' })) };
@@ -20,6 +25,9 @@ function loaded(it) {
   } else if (it.job && it.type === 'pdf') L.push(msg('st.study'));
   return { tone: 'idle', text: tr(L.length ? L : msg('st.new')) };
 }
+
+/** Por qué se ha quedado como estaba. */
+const kept = it => !applied.auto ? msg('st.kept') : locked(it) ? msg('st.locked') : [msg(it.orig <= AUTO_MIN ? 'st.light' : 'st.optimal'), msg('st.same')];
 
 /** @returns {{tone: 'busy'|'idle'|'ok'|'ask'|'bad', text: string}} */
 export function status(it) {
@@ -30,9 +38,9 @@ export function status(it) {
   if (st === 'wait') return { tone: 'idle', text: tr(msg(session.stopped ? 'st.new' : 'st.wait')) };
   if (st === 'locked') return { tone: 'ask', text: tr(msg('st.locked')) };
   if (it.decide) return { tone: 'ask', text: tr(!canForce(it) ? it.lo > it.orig * .95 ? msg('st.stuck') : msg('st.least', { s: sizeOf(it) }) : msg(aud ? 'st.decideAud' : isTextLoss(it) ? 'st.decideText' : 'st.decide', { b: limitFor() })) };
-  if (st === 'kept') return { tone: 'ok', text: tr(msg(it.type === 'other' ? 'st.other' : 'st.kept')) };
+  if (st === 'kept') return { tone: 'ok', text: tr(it.type === 'other' ? msg('st.other') : kept(it)) };
   const r = result(it), parts = r.kind === 'parts';
-  const L = [parts ? msg('st.parts', { n: r.parts.length }) : r.zone === 'original' ? msg('st.kept') : msg('st.' + r.zone + (aud && ['safe', 'legible', 'forced'].includes(r.zone) ? 'Aud' : ''))];
+  const L = [parts ? msg('st.parts', { n: r.parts.length }) : r.zone === 'original' ? kept(it) : msg('st.' + r.zone + (aud && ['safe', 'legible', 'forced'].includes(r.zone) ? 'Aud' : ''))];
   if (r.raster && !r.ocr?.n) L.push(msg('st.raster'));
   if (it.check.signed && r.zone !== 'original') L.push(msg('st.unsigned'));
   if (overLimit(it)) L.push(msg('st.over', { b: limitFor() }));

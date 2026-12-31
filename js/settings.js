@@ -6,6 +6,8 @@ import { getLang } from './i18n.js';
 const KEY = 'prensit:prefs';
 
 export const settings = {
+  /** Cada archivo, hasta donde no se nota. Si es false, manda limit, que se recuerda por si se vuelve a él. */
+  auto: true,
   limit: 2e6,
   /** A qué se aplica el límite: 'each' (cada archivo) o 'total' (la suma). */
   scope: 'each',
@@ -24,7 +26,7 @@ export const settings = {
 
 export const applied = {};
 /** Lo que obliga a volver a comprimir. Los nombres se cambian sobre la marcha. */
-const WORK = ['limit', 'scope', 'other', 'maxFiles', 'zip', 'ocr', 'ocrLangs', 'pdfa'];
+const WORK = ['auto', 'limit', 'scope', 'other', 'maxFiles', 'zip', 'ocr', 'ocrLangs', 'pdfa'];
 const copy = (from, to) => WORK.forEach(k => { to[k] = from[k]; });
 export const applySettings = () => copy(settings, applied);
 export const revertSettings = () => { copy(applied, settings); setSettings({}); };
@@ -42,7 +44,8 @@ const validCount = (v, max) => Number.isInteger(v) && v > 0 && v <= max;
 export function loadSettings() {
   try {
     const p = JSON.parse(localStorage.getItem(KEY) || '{}');
-    if (validSize(p.limit)) settings.limit = p.limit;
+    /* Quien ya había elegido un tamaño lo conserva. */
+    if (validSize(p.limit)) { settings.limit = p.limit; settings.auto = p.auto === true; }
     if (['each', 'total'].includes(p.scope)) settings.scope = p.scope;
     if (validSize(p.other)) settings.other = p.other;
     if (validCount(p.maxFiles, 999)) settings.maxFiles = p.maxFiles;

@@ -1,7 +1,7 @@
 /* La lista de archivos y su cola de trabajo: revisar → medir → repartir el límite → comprimir.
    Al cargarlos solo se revisan. Se comprimen al pulsar «Comprimir» (start), con los ajustes de ese momento (applied).
    Siempre se comprime desde el original (item.file), nunca desde un resultado anterior. */
-import { MARGIN, STALE } from './config.js';
+import { AUTO_GAIN, AUTO_MIN, MARGIN, STALE } from './config.js';
 import { errorMsg, msg, t } from './i18n.js';
 import { applied, applySettings, borrowScope, nameRules, ocrLangs, returnScope, settings, settingsChanged } from './settings.js';
 import { outputName, uniqueNames } from './lib/format.js';
@@ -80,13 +80,14 @@ export const lockedTooBig = it => locked(it) && it.orig > eachCap();
 /** ¿Se descargará un ZIP? Varios archivos, siempre; uno solo, si se pide o si venía en un ZIP. */
 export const zipped = (n = live().length, from = applied) => n > 1 || from.zip || !!session.zipName;
 /** Lo que añade el ZIP a lo que pesan los archivos: cuenta para el límite. */
-const wrapping = (L, from = applied) => zipped(L.length, from) ? zipOverhead(L.flatMap(i => Array(i.res?.parts?.length || 1).fill(i.file.zipPath || i.file.name))) + Math.ceil(from.limit * .0004) : 0;
+const wrapping = (L, from = applied) => zipped(L.length, from) ? zipOverhead(L.flatMap(i => Array(i.res?.parts?.length || 1).fill(i.file.zipPath || i.file.name))) + Math.ceil((from.auto ? from.other || 0 : from.limit) * .0004) : 0;
 /* …Limit es lo que se ha pedido, y lo que se enseña; …Cap, lo que queda para los archivos. */
-export const totalLimit = () => applied.scope === 'each' ? applied.other || Infinity : applied.limit;
+const mainLimit = () => applied.auto ? Infinity : applied.limit;
+export const totalLimit = () => applied.scope === 'each' ? applied.other || Infinity : mainLimit();
 export const totalCap = () => Math.max(1000, totalLimit() - wrapping(going()));
 /** Límite de cada archivo. El total solo cuenta como tal si hay un único archivo: con varios, se reparte. */
 export function eachLimit() {
-  const own = applied.scope === 'each' ? applied.limit : applied.other || Infinity;
+  const own = applied.scope === 'each' ? mainLimit() : applied.other || Infinity;
   return going().length > 1 ? own : Math.min(totalLimit(), own);
 }
 export const eachCap = () => going().length > 1 ? eachLimit() : Math.max(1000, eachLimit() - wrapping(going()));
@@ -108,6 +109,7 @@ function bounds(it, P) {
   } else {
     it.mn = at(it.min); it.lo = at(Math.max(it.floor, it.textFloor)); it.sf = Math.max(it.lo, at(it.safe));
   }
+  if (applied.auto && it.measured && it.sf < top * AUTO_GAIN) it.hi = Math.min(it.hi, it.sf);
 }
 const pickedCap = it => ({ safe: it.sf, floor: it.lo, limit: Math.max(it.mn, it.hi), size: Math.max(it.mn, Math.min(it.top, it.pick.size)) })[it.pick.kind];
 
@@ -170,7 +172,7 @@ const fresh = it => !!it.res && it.resKey === optKey(it) && (it.split || it.resC
 const needsPress = it => it.go && !it.err && it.check && !untouched(it) && !fresh(it);
 function needsMeasure(it, sum, T, P) {
   if (!it.go || it.measured || it.err || !it.check || locked(it) || it.type === 'other') return false;
-  return base(it) > P || it.pick || it.explore || it.split || it.flat || (sum > T && it.orig > 60e3);
+  return (applied.auto && it.orig > AUTO_MIN) || base(it) > P || it.pick || it.explore || it.split || it.flat || (sum > T && it.orig > 60e3);
 }
 
 /** 'error' | 'new' | 'wait' | 'busy' | 'locked' | 'kept' | 'done' */
@@ -195,17 +197,30 @@ export const isBusy = () => session.working || session.opening;
 /** Cargados y aún sin comprimir. */
 export const newcomers = () => session.items.filter(i => !i.go && !i.err);
 /** Hay resultados, pero los mandos marcan otra cosa. */
-export const changed = () => going().length > 0 && settingsChanged([!session.items.some(i => i.split) && 'maxFiles', single() && 'scope', !(single() && !session.zipName) && 'zip']);
+export const changed = () => going().length > 0 && settingsChanged([!session.items.some(i => i.split) && 'maxFiles', (single() || (settings.auto && applied.auto && !settings.other)) && 'scope', settings.auto && applied.auto && 'limit', !(single() && !session.zipName) && 'zip']);
 /** Falta pulsar «Comprimir». */
 export const awaiting = () => session.stopped || newcomers().length > 0 || changed();
 /** Se está revisando o analizando por adelantado. */
 export const reading = it => !it.go && !it.err && !!(it.job || it.busy);
 /** El menor tamaño con el que se lee bien, según el análisis. */
 export const readable = it => Math.min(it.orig, up(Math.max(it.floor, it.textFloor)));
+/** Lo que ocupará en automático, según el análisis. Es el tamaño original si no merece la pena tocarlo. */
+export function autoSize(it) {
+  const s = up(Math.max(it.safe, it.floor, it.textFloor));
+  return s < it.orig * AUTO_GAIN ? s : it.orig;
+}
+/** Previsión del conjunto en automático. pending: aún se está calculando; after es null si no se puede saber antes de comprimir. */
+export function forecast() {
+  const L = live(), before = L.reduce((s, i) => s + i.orig, 0);
+  if (L.some(i => !i.check || worthStudy(i)) && !session.stopped) return { before, after: null, pending: true };
+  const known = i => i.type === 'other' || locked(i) || i.orig <= AUTO_MIN || (i.measured && !i.pick);
+  if (settings.other || settings.ocr || settings.pdfa || !L.every(known)) return { before, after: null };
+  return { before, after: L.reduce((s, i) => s + (i.measured && !locked(i) ? autoSize(i) : i.orig), 0) };
+}
 /** Con lo que marcan los mandos, ¿caben todos sin tocarlos? */
 export function fitsAlready() {
   const L = live(), sum = L.reduce((s, i) => s + i.orig, 0), { limit, scope, other, ocr, pdfa } = settings;
-  if (ocr || pdfa || L.some(i => i.go)) return false;
+  if (settings.auto || ocr || pdfa || L.some(i => i.go)) return false;
   const most = other || Infinity, all = sum + wrapping(L, settings);
   if (L.length === 1) return all <= Math.min(limit, most);
   return L.every(i => i.orig <= (scope === 'each' ? limit : most)) && all <= (scope === 'each' ? most : limit);
@@ -213,7 +228,10 @@ export function fitsAlready() {
 /** Aplica los ajustes a todos los archivos. */
 export function start() {
   applySettings();
-  session.items.forEach(i => { i.go = true; i.draft = null; }); // con otro límite, lo que quedó a medias en la barra ya no cuenta
+  session.items.forEach(i => {
+    i.go = true; i.draft = null; // con otro límite, lo que quedó a medias en la barra ya no cuenta
+    if (applied.auto && !applied.other) { i.split = false; if (['safe', 'limit'].includes(i.pick?.kind)) i.pick = null; } // es lo mismo que hace solo
+  });
   session.note = null;
   update();
 }
@@ -253,13 +271,14 @@ async function work() {
   }
   study(stale);
 }
+const worthStudy = i => !i.go && !i.err && !!i.check && !i.measured && !i.studied && !i.check.signed && i.type !== 'other' && i.orig > 60e3 && i.orig <= studyLimit();
 /** Mientras se elige el límite, averigua en segundo plano hasta dónde se puede reducir cada archivo. */
 async function study(stale) {
-  const next = () => first(newcomers().filter(i => i.check && !i.measured && !i.studied && !i.check.signed && i.type !== 'other' && i.orig > 60e3 && i.orig <= studyLimit()));
+  const next = () => first(newcomers().filter(worthStudy));
   for (let it; !stale() && !session.stopped && (it = next());) {
     try { const done = look(it); emit('busy', it); await done; }
     catch (e) { if (e !== STALE) console.warn(e); if (stale()) return; } // si de verdad falla, ya se dirá al comprimir
-    it.studied = true; emit('busy', it);
+    it.studied = true; emit();
   }
 }
 async function step(it, message, stale, fn) {
