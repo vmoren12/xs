@@ -136,6 +136,7 @@ main{flex:1}
 .readout .after dd{color:var(--ok-text)}
 .readout .less dt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .readout .less dd{padding:5px 9px;background:var(--accent);color:var(--on-accent)}
+.readout .less.guess dd{padding:3px 7px;border:2px dashed var(--accent);background:none;color:inherit}
 .loaded .tray::before,.loaded .tray::after,.loaded .tray-title,.loaded .tray-kinds,.loaded .intro{display:none}
 .loaded .tray-main{position:static;order:1;flex:1;width:auto;place-content:center end;padding:0 18px}
 .loaded .tray:has(.readout[hidden]) .tray-main{place-content:center}
@@ -340,6 +341,7 @@ main{flex:1}
   .loaded .tray-main{order:0;place-content:center;min-height:48px}
   .readout{order:-1;flex:1 0 100%;padding-block:10px;border-bottom:2px solid var(--ink)}
 }
+@media (max-width:1040px){.readout:has(.guess) .extra{display:none}} /* en una franja estrecha, lo previsto importa más */
 @media (max-width:640px){
   .head .wrap{column-gap:12px}
   .prefs{gap:2px}

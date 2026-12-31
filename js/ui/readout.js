@@ -2,7 +2,8 @@
 import { t } from '../i18n.js';
 import { $, h } from '../lib/dom.js';
 import { fmt, saved } from '../lib/format.js';
-import { newcomers, onChange, session, totals } from '../session.js';
+import { settings } from '../settings.js';
+import { changed, forecast, newcomers, onChange, session, totals } from '../session.js';
 
 const cell = (label, value, cls) => h('div', { class: cls }, h('dt', {}, t(label)), h('dd', {}, value));
 
@@ -10,9 +11,14 @@ function render() {
   const box = $('#readout'), T = totals();
   box.hidden = !T.before;
   if (box.hidden) return;
-  if (newcomers().length && !session.working) {
+  /* También si lo anterior no redujo nada y ahora se pide otra cosa. */
+  if (!session.working && (newcomers().length || (changed() && !T.pending && !saved(T.after, T.before)))) {
     const n = session.items.length, pages = session.items.reduce((s, i) => s + (i.check?.pages || 0), 0);
-    box.replaceChildren(...[cell('size.before', fmt(T.before)), n > 1 && cell('size.files', String(n)), pages > 0 && cell('size.pages', String(pages))].filter(Boolean));
+    /* En automático, lo que se espera conseguir. El trazo discontinuo indica que aún no está hecho. */
+    const { after, pending } = settings.auto ? forecast() : {}, less = after ? saved(after, T.before) : 0;
+    box.replaceChildren(...[cell('size.before', fmt(T.before)),
+      (pending || less > 0) && cell('size.guess', pending ? '…' : fmt(after), 'guess'), less > 0 && cell('size.saved', t('size.less', { n: less }), 'less guess'),
+      n > 1 && cell('size.files', String(n), 'extra'), pages > 0 && cell('size.pages', String(pages), 'extra')].filter(Boolean));
     return;
   }
   /* Hasta que no están todos, el resultado sería una suma a medias. */

@@ -2,7 +2,7 @@
 import { msg, tr } from '../i18n.js';
 import { AUTO_MIN } from '../config.js';
 import { applied, settings } from '../settings.js';
-import { autoSize, canForce, eachLimit, locked, overLimit, readable, result, session, sizeOf, stateOf, totalLimit } from '../session.js';
+import { canForce, eachLimit, forecastSize, locked, overLimit, readable, result, session, sizeOf, stateOf, totalLimit } from '../session.js';
 
 const limitFor = () => isFinite(eachLimit()) ? eachLimit() : totalLimit();
 export const isTextLoss = it => it.type === 'pdf' && it.textFloor > it.floor * 1.02;
@@ -13,12 +13,13 @@ function loaded(it) {
   if (it.type === 'other') return { tone: 'idle', text: tr(msg('st.other')) };
   if (c.pages) L.push(msg('st.pages', { n: c.pages }));
   if (c.signed) L.push(msg('st.signed'));
-  else if (settings.auto && !settings.other) {
+  else if (settings.auto && !(it.measured && forecastSize(it) < readable(it) * .99)) {
+    const s = forecastSize(it);
     if (it.orig <= AUTO_MIN) L.push(msg('st.light'));
-    else if (it.measured) L.push(autoSize(it) < it.orig ? msg('st.goes', { s: autoSize(it) }) : msg('st.optimal'));
+    else if (s !== null) L.push(s < it.orig ? msg('st.goes', { s }) : msg('st.optimal'));
     else if (it.job) L.push(msg('st.count'));
   } else if (it.measured) {
-    const s = readable(it), own = settings.scope === 'each' || session.items.length === 1 ? settings.limit : settings.scope === 'total' && settings.other;
+    const s = readable(it), own = settings.auto ? settings.other : settings.scope === 'each' || session.items.length === 1 ? settings.limit : settings.scope === 'total' && settings.other;
     if (s > it.orig * .95) L.push(msg('st.stuck'));
     else if (own && own < s * .99) return { tone: 'ask', text: tr(msg('st.below', { b: own, s, img: it.type === 'img' })) };
     else L.push(msg('st.from', { s, img: it.type === 'img' }));

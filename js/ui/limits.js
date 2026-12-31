@@ -4,7 +4,7 @@ import { t } from '../i18n.js';
 import { $, h, setText } from '../lib/dom.js';
 import { fmtLimit, parseNumber, plainNumber } from '../lib/format.js';
 import { activeExtras, applied, ocrLangs, revertSettings, setSettings, settings } from '../settings.js';
-import { awaiting, onChange, refresh, session, single, start } from '../session.js';
+import { awaiting, onChange, refresh, session, single, start, studyMore } from '../session.js';
 
 let customOpen = false;
 
@@ -18,7 +18,7 @@ export function discardChanges() { customOpen = false; revertSettings(); sync();
 function drawChips() {
   const box = $('#chips'), legend = $('legend', box);
   box.replaceChildren(legend, h('span', { class: 'chip auto' },
-    h('input', { type: 'radio', name: 'limit', id: 'sAuto', value: 'auto', onchange: () => { customOpen = false; change({ auto: true }); } }),
+    h('input', { type: 'radio', name: 'limit', id: 'sAuto', value: 'auto', onchange: () => { customOpen = false; change({ auto: true }); studyMore(); } }),
     h('label', { for: 'sAuto' }, t('limit.auto'))), ...PRESETS.map(v => h('span', { class: 'chip' },
     h('input', { type: 'radio', name: 'limit', id: `s${v}`, value: String(v), onchange: () => { customOpen = false; change({ auto: false, limit: v }); } }),
     h('label', { for: `s${v}` }, fmtLimit(v)))),

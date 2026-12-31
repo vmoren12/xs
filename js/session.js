@@ -209,13 +209,21 @@ export function autoSize(it) {
   const s = up(Math.max(it.safe, it.floor, it.textFloor));
   return s < it.orig * AUTO_GAIN ? s : it.orig;
 }
+/** En cuánto quedará un archivo con lo que marcan ahora los mandos, o null si aún no se ha analizado. */
+export function forecastSize(it) {
+  const small = it.orig <= AUTO_MIN, own = settings.scope === 'total' || single() ? settings.other || Infinity : Infinity;
+  if (it.type === 'other' || locked(it)) return it.orig;
+  if (it.go && it.pick && it.measured) return Math.min(it.eff, it.orig);
+  if (!it.measured && !small) return null;
+  const added = it.type === 'pdf' ? reserve(it.check, it.scanPages ?? it.check?.pages ?? 0, false, settings) : 0;
+  return Math.min((it.measured ? autoSize(it) : it.orig) + added, own);
+}
 /** Previsión del conjunto en automático. pending: aún se está calculando; after es null si no se puede saber antes de comprimir. */
 export function forecast() {
-  const L = live(), before = L.reduce((s, i) => s + i.orig, 0);
+  const L = live(), before = L.reduce((s, i) => s + i.orig, 0), sizes = L.map(forecastSize);
   if (L.some(i => !i.check || worthStudy(i)) && !session.stopped) return { before, after: null, pending: true };
-  const known = i => i.type === 'other' || locked(i) || i.orig <= AUTO_MIN || (i.measured && !i.pick);
-  if (settings.other || settings.ocr || settings.pdfa || !L.every(known)) return { before, after: null };
-  return { before, after: L.reduce((s, i) => s + (i.measured && !locked(i) ? autoSize(i) : i.orig), 0) };
+  if (sizes.includes(null)) return { before, after: null };
+  return { before, after: Math.min(sizes.reduce((s, b) => s + b, 0), settings.scope === 'each' && settings.other || Infinity) };
 }
 /** Con lo que marcan los mandos, ¿caben todos sin tocarlos? */
 export function fitsAlready() {
@@ -271,16 +279,24 @@ async function work() {
   }
   study(stale);
 }
-const worthStudy = i => !i.go && !i.err && !!i.check && !i.measured && !i.studied && !i.check.signed && i.type !== 'other' && i.orig > 60e3 && i.orig <= studyLimit();
+/* En automático se analiza todo lo que quepa en memoria: ese trabajo ya sirve para comprimir. Con un límite fijo puede que no haga falta. */
+const studyMax = () => settings.auto ? heavyLimit() : studyLimit();
+const worthStudy = i => (!i.go || (settings.auto && !applied.auto)) && !i.err && !!i.check && !i.measured && !i.studied && !i.check.signed && i.type !== 'other' && i.orig > AUTO_MIN && i.orig <= studyMax();
 /** Mientras se elige el límite, averigua en segundo plano hasta dónde se puede reducir cada archivo. */
+let studying = -1;
 async function study(stale) {
-  const next = () => first(newcomers().filter(worthStudy));
+  const next = () => first(session.items.filter(worthStudy)), id = run;
+  if (studying === id) return; // ya hay uno en marcha, y también verá los nuevos
+  studying = id;
   for (let it; !stale() && !session.stopped && (it = next());) {
     try { const done = look(it); emit('busy', it); await done; }
-    catch (e) { if (e !== STALE) console.warn(e); if (stale()) return; } // si de verdad falla, ya se dirá al comprimir
+    catch (e) { if (e !== STALE) console.warn(e); if (stale()) break; } // si de verdad falla, ya se dirá al comprimir
     it.studied = true; emit();
   }
+  if (studying === id) studying = -1;
 }
+/** Al pasar a automático puede quedar algo por analizar. */
+export function studyMore() { const id = run; if (!isBusy() && !session.stopped) study(() => id !== run); }
 async function step(it, message, stale, fn) {
   it.busy = message; emit('busy', it);
   await sleep(10);

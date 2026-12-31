@@ -8,9 +8,9 @@ import { makePdfA, pdfaIssues } from './pdfa.js';
 import { recognize } from './ocr.js';
 
 /** ¿Hay algo que añadir a este PDF? A los cifrados no se les puede añadir nada. */
-export const wantsExtras = check => (applied.ocr || applied.pdfa) && !(check?.encrypted || check?.needsPassword);
+export const wantsExtras = (check, from = applied) => (from.ocr || from.pdfa) && !(check?.encrypted || check?.needsPassword);
 /** Bytes que se reservan dentro del límite. scan = páginas que reconocer. */
-export const reserve = (check, scan, flat) => !wantsExtras(check) ? 0 : (applied.pdfa ? PDFA_RESERVE : 0) + (applied.ocr || flat ? scan * OCR_PAGE_RESERVE : 0);
+export const reserve = (check, scan, flat, from = applied) => !wantsExtras(check, from) ? 0 : (from.pdfa ? PDFA_RESERVE : 0) + (from.ocr || flat ? scan * OCR_PAGE_RESERVE : 0);
 
 const ocrPages = A => A.flat ? Array.from({ length: A.pages }, (_, i) => i) : A.scan;
 

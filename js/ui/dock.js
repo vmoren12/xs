@@ -14,11 +14,11 @@ const text = (main, ...small) => h('p', { class: 'dock-text' }, main, small.filt
 
 /** En automático no hay límite que decir: se dice en qué quedará. */
 function autoText(n) {
-  const { before: a, after: b, pending } = forecast();
-  return b === null ? t(pending ? 'dock.count' : 'dock.later', { n }) : b < a ? t('dock.goes', { n, a, b }) : t('dock.optimal', { n });
+  const { before, after: b, pending } = forecast();
+  return b === null ? t(pending ? 'dock.count' : 'dock.later', { n }) : b < before ? t('dock.goes', { n, b }) : t('dock.optimal', { n });
 }
 /** Falta comprimir: qué se va a hacer y el botón para hacerlo. */
-let drawn = '', pressed = 0;
+let drawn = '', pressed = -1000;
 function setup() {
   const n = session.items.filter(i => !i.err).length, fresh = newcomers().length, { limit: b, scope } = settings;
   const hints = [session.stopped && t('dock.stopped'), changed() && t('dock.changed'), fresh > 0 && fresh < n && t('dock.added', { n: fresh }), fitsAlready() && t('dock.fits', { n })];
