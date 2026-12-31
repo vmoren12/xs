@@ -54,3 +54,8 @@ Tipografías de la interfaz / Interface fonts
   assets/fonts/martian-mono-var.woff2
   The Martian Mono Project Authors. OFL-1.1: ../assets/fonts/martian-mono-OFL.txt
   Subconjuntos de los originales / subsets of the originals.
+
+Material Symbols
+  Iconos de instalar y compartir, en index.html / install and share icons, in index.html
+  Google. Apache-2.0: licenses/apache-2.0.txt
+  https://github.com/google/material-design-icons

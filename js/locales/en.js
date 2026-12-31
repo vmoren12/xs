@@ -258,11 +258,20 @@ export default {
   'file.suffix': '_small', 'file.unsigned': '_UNSIGNED', 'file.bundle': 'compressed_files', 'file.merged': 'merged_documents', 'file.text': '_text',
   'file.page': p => `--- Page ${p.i} ---`,
 
+  'foot.install': 'Install',
   'foot.license': 'Free software under the MIT licence',
   'foot.credits': 'Third-party components',
   'foot.about': 'Features and limits',
 
   /* Presentación */
+  'install.title': 'Install Prensit',
+  'install.lead': 'It opens like an app and works offline. It takes up about 10 MB.',
+  'install.share': 'Tap Share in the browser. If you can’t see it, look in the “…” menu.',
+  'install.add': 'Choose “Add to Home Screen”.',
+  'install.confirm': 'Tap “Add”.',
+  'install.loading': 'Downloading what it needs to work offline, about 10 MB…',
+  'install.ready': 'Prensit now works offline.',
+  'install.partial': 'Not everything could be downloaded. It will try again next time you open it.',
   'license.lead': 'It can be used, copied, modified and distributed, including commercially, as long as this notice is kept. It comes with no warranty.',
   'license.text': 'Licence text',
   'credits.lead': 'Prensit uses these components, which keep their own licences.',

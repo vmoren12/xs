@@ -291,6 +291,11 @@ main{flex:1}
 .about h3{margin:18px 0 6px;font-weight:750;font-stretch:112%;font-size:18px;line-height:1.2}
 .plate p{margin:10px 0 14px}
 .plate .legal p{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:var(--muted);overflow-wrap:break-word}
+.steps{margin:0;padding:0;list-style:none;counter-reset:paso;border-top:2px solid var(--ink)}
+.steps li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line);counter-increment:paso}
+.steps li:last-child{border-bottom:0}
+.steps li::before{content:counter(paso);font:700 16px/1 var(--mono);color:var(--ink)}
+.steps svg{width:26px;height:26px;fill:var(--accent)}
 .credits dd span{display:flex;flex-wrap:wrap;gap:0 18px}
 .credits a{padding:3px 0}
 .specs{margin:0;border-top:2px solid var(--ink)}
@@ -310,6 +315,9 @@ main{flex:1}
 .foot{display:flex;flex-wrap:wrap;gap:0 28px;padding-block:0 18px;color:var(--muted);font-size:14.5px}
 .foot::before{content:"";flex:1 0 100%;height:1px;margin-bottom:10px;background:var(--line)}
 .foot a,.foot span,.foot button{padding:6px 0}
+.foot #install{display:inline-flex;align-items:center;gap:7px}
+.foot #install span{padding:0}
+#install svg{width:18px;height:18px;fill:var(--accent)}
 .foot button{border:0;background:none;text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- Pantallas estrechas ---------- */

@@ -275,11 +275,20 @@ export default {
   'file.page': p => `--- Página ${p.i} ---`,
 
   /* Pie */
+  'foot.install': 'Instalar',
   'foot.license': 'Software libre con licencia MIT',
   'foot.credits': 'Componentes de terceros',
   'foot.about': 'Funciones y límites',
 
   /* Presentación */
+  'install.title': 'Instalar Prensit',
+  'install.lead': 'Se abre como una app y funciona sin conexión. Ocupa unos 10 MB.',
+  'install.share': 'Pulsa Compartir en el navegador. Si no lo ves, está en el menú «…».',
+  'install.add': 'Elige «Añadir a pantalla de inicio».',
+  'install.confirm': 'Pulsa «Añadir».',
+  'install.loading': 'Descargando lo necesario para usarla sin conexión, unos 10 MB…',
+  'install.ready': 'Prensit ya funciona sin conexión.',
+  'install.partial': 'No se ha podido descargar todo. Se volverá a intentar la próxima vez que la abras.',
   'license.lead': 'Se puede usar, copiar, modificar y distribuir, también con fines comerciales, si se conserva este aviso. Se ofrece sin garantía.',
   'license.text': 'Texto de la licencia',
   'credits.lead': 'Prensit utiliza estos componentes, que conservan su propia licencia.',

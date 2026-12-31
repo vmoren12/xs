@@ -8,6 +8,7 @@ import { initBusy } from './ui/busy.js';
 import { initClear } from './ui/clear.js';
 import { initDock } from './ui/dock.js';
 import { initDrop } from './ui/drop.js';
+import { initInstall } from './ui/install.js';
 import { initLangMenu } from './ui/lang.js';
 import { initReadout } from './ui/readout.js';
 import { initTheme } from './ui/theme.js';
@@ -28,6 +29,7 @@ initClear();
 initTheme();
 initLangMenu();
 initAbout();
+initInstall();
 
 addEventListener('beforeunload', e => { if (session.items.length && !session.saved) e.preventDefault(); });
 
