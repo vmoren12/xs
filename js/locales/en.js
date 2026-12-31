@@ -272,7 +272,7 @@ export default {
   'about.lead': 'It runs inside your browser, on this device. Files are never sent to a server.',
   'about.limits': 'Limits', 'about.start': 'Start', 'about.close': 'Close',
   'about.formatsT': 'Formats', 'about.formats': 'PDF, JPG, PNG, WebP, Word, Excel, PowerPoint, OpenDocument, EPUB and ZIP.',
-  'about.sizeT': 'Size', 'about.size': 'From 20 KB to 500 MB per file or in total.',
+  'about.sizeT': 'Size', 'about.size': 'From 20 KB to 500 MB per file or in total. Windows may show a slightly lower figure: it counts 1 KB as 1,024 bytes, and here it is 1,000.',
   'about.qualityT': 'Quality', 'about.quality': 'If the document would be hard to read at the requested size, another is suggested. It can be accepted or declined, and the result compared with the original before downloading.',
   'about.pdfT': 'PDF', 'about.pdf': 'Merge, split, recognise text in scans (OCR) and save as PDF/A.',
   'about.heavyT': 'Large files', 'about.heavy': 'There is no fixed maximum: it depends on the memory of the device. On a computer, a 200 MB scanned PDF takes about a minute. On a phone, it is best to stay under 40 MB.',

@@ -289,7 +289,7 @@ export default {
   'about.lead': 'Funciona dentro del navegador, en este dispositivo. Los archivos no se envían a ningún servidor.',
   'about.limits': 'Límites', 'about.start': 'Empezar', 'about.close': 'Cerrar',
   'about.formatsT': 'Formatos', 'about.formats': 'PDF, JPG, PNG, WebP, Word, Excel, PowerPoint, OpenDocument, EPUB y ZIP.',
-  'about.sizeT': 'Tamaño', 'about.size': 'De 20 KB a 500 MB, por archivo o en total.',
+  'about.sizeT': 'Tamaño', 'about.size': 'De 20 KB a 500 MB, por archivo o en total. Windows puede mostrar una cifra algo menor: cuenta 1 KB como 1.024 bytes, y aquí son 1.000.',
   'about.qualityT': 'Calidad', 'about.quality': 'Si con el tamaño pedido el documento no se leyera bien, se propone otro. Se puede aceptar o descartar, y comparar el resultado con el original antes de descargarlo.',
   'about.pdfT': 'PDF', 'about.pdf': 'Unir, dividir, reconocer el texto de los escaneados (OCR) y guardar como PDF/A.',
   'about.heavyT': 'Archivos pesados', 'about.heavy': 'No hay un máximo fijo: depende de la memoria del dispositivo. En un ordenador, un PDF escaneado de 200 MB tarda alrededor de un minuto. En un móvil conviene no pasar de 40 MB.',
