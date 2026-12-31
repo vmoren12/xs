@@ -1,1 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<!-- Icono anterior (Plaf), por si hay que recuperarlo; los PNG salen de este dibujo:
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#EA5A12"/><path fill="#1B1C1E" d="M25 0h14v21h18v14H7V21h18Z"/><path fill="#EA5A12" d="M9.5 32l5-5h6l-5 5ZM21 32l5-5h6l-5 5ZM32.5 32l5-5h6l-5 5ZM44 32l5-5h6l-5 5Z"/><path fill="#F5F5F1" d="M8 56L25.2 37L38.8 37L56 56L42.8 56L40.6 53.4L22.9 53.4L20.7 56ZM26.7 48.8L36.8 48.8L34.2 45.5Q34 45.2 33.7 44.8Q33.5 44.4 33.1 43.9Q32.8 43.5 32.5 43Q32.2 42.5 32 42.2L31.6 42.2Q31.3 42.7 30.9 43.3Q30.4 43.9 30 44.5Q29.6 45.1 29.3 45.5Z"/></svg>
+-->
+<rect width="64" height="64" rx="10" fill="#EA5A12"/><path fill="#1B1C1E" d="M24 0h16v21H56v12H8V21H24Z"/><path fill="#EA5A12" d="M9.5 30.5l5-5h6l-5 5ZM21 30.5l5-5h6l-5 5ZM32.5 30.5l5-5h6l-5 5ZM44 30.5l5-5h6l-5 5Z"/><path fill="#F5F5F1" d="M8 35H56v11H40V57H24V46H8Z"/></svg>

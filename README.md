@@ -1,13 +1,13 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg">
-    <img src="assets/brand/logo.svg" alt="Plaf" width="280">
+    <img src="assets/brand/logo.svg" alt="Prensit" width="280">
   </picture>
 </p>
 
 <p align="center">
   Comprime PDF, fotos y documentos en el navegador, sin subirlos a ningún sitio.<br>
-  <a href="https://vmoren12.github.io/xs/"><b>Abrir Plaf</b></a>
+  <a href="https://vmoren12.github.io/xs/"><b>Abrir Prensit</b></a>
 </p>
 
 ![Un PDF escaneado con el tamaño sugerido y la vista previa del antes y el después](docs/captura.png)
@@ -15,7 +15,7 @@
 ## Cómo se usa
 
 1. Suelta los archivos en la prensa. Se revisan y se muestra cuánto pesan, sin comprimir nada todavía.
-2. Elige el tamaño máximo. Mientras tanto, Plaf calcula a partir de qué tamaño se lee bien cada archivo.
+2. Elige el tamaño máximo. Mientras tanto, Prensit calcula a partir de qué tamaño se lee bien cada archivo.
 3. Pulsa «Comprimir», compara el resultado con el original y descárgalo.
 
 ## Qué hace
@@ -68,7 +68,7 @@ La compresión de audio está escrita pero desactivada: se activa con `FEATURES.
 
 ## English
 
-Plaf compresses PDFs, photos, Office documents, EPUBs and ZIPs in your browser. Pick a size, compare before and after on every page, and accept the suggested size when your limit would make a file hard to read. Nothing is uploaded. [Open Plaf](https://vmoren12.github.io/xs/).
+Prensit compresses PDFs, photos, Office documents, EPUBs and ZIPs in your browser. Pick a size, compare before and after on every page, and accept the suggested size when your limit would make a file hard to read. Nothing is uploaded. [Open Prensit](https://vmoren12.github.io/xs/).
 
 ## Licencia
 

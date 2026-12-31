@@ -1,6 +1,6 @@
 /* Sin conexión: guarda la página al instalarse y cada componente pesado la primera vez que se usa.
    Los archivos del usuario nunca pasan por aquí: no viajan por la red. */
-const CACHE = 'plaf-3';
+const CACHE = 'prensit-1';
 const SHELL = [
   './', 'manifest.webmanifest', 'css/base.css', 'css/app.css',
   'assets/brand/icon.svg', 'assets/fonts/archivo-var.woff2', 'assets/fonts/martian-mono-var.woff2',
@@ -9,7 +9,7 @@ const SHELL = [
   'js/core/pdf-merge.js', 'js/core/pdf-split.js', 'js/core/pdf.js', 'js/core/pdfa.js', 'js/core/refine.js', 'js/core/vendor.js',
   'js/core/zip.js', 'js/examples.js', 'js/i18n.js', 'js/lib/dom.js', 'js/lib/format.js', 'js/locales/en.js',
   'js/locales/es.js', 'js/main.js', 'js/session.js', 'js/settings.js', 'js/theme.js', 'js/ui/about.js', 'js/ui/busy.js', 'js/ui/clear.js', 'js/ui/compare.js', 'js/ui/describe.js',
-  'js/ui/dock.js', 'js/ui/download.js', 'js/ui/drop.js', 'js/ui/fine.js', 'js/ui/limits.js', 'js/ui/list.js',
+  'js/ui/dock.js', 'js/ui/download.js', 'js/ui/drop.js', 'js/ui/fine.js', 'js/ui/lang.js', 'js/ui/limits.js', 'js/ui/list.js',
   'js/ui/preview-source.js', 'js/ui/readout.js', 'js/ui/theme.js', 'js/ui/viewer.js', 'js/workers/ocr.worker.js',
 ];
 /* No cambian sin cambiar CACHE: se sirven de la copia guardada. */
@@ -19,7 +19,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('plaf-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => /^(prensit|plaf)-/.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 async function load(request) {

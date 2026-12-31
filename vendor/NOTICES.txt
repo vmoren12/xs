@@ -1,10 +1,10 @@
-Plaf / Componentes de terceros / Third-party components
+Prensit / Componentes de terceros / Third-party components
 
-Plaf se distribuye con licencia MIT (LICENSE.txt). Estos componentes conservan
+Prensit se distribuye con licencia MIT (LICENSE.txt). Estos componentes conservan
 su propia licencia y se incluyen sin modificar, salvo que se indique. Cada uno está en
 un archivo aparte que se puede sustituir por otra versión compatible.
 
-Plaf is released under the MIT licence (LICENSE.txt). These components keep
+Prensit is released under the MIT licence (LICENSE.txt). These components keep
 their own licences and are included unmodified unless noted, each in its own
 replaceable file.
 

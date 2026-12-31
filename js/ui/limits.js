@@ -24,7 +24,7 @@ function drawChips() {
     h('input', { type: 'radio', name: 'limit', id: 'sOther', value: 'other', onchange: () => { customOpen = true; sync(); $('#customValue').focus(); $('#customValue').select(); } }),
     h('label', { for: 'sOther' }, t('limit.other'))));
 }
-const customSize = () => Math.round((parseNumber($('#customValue').value) || 0) * Number($('#customUnit').value));
+const customSize = () => Math.round((parseNumber($('#customValue').value) || 0) * Number($('#customUnit :checked').value));
 function readCustom() {
   const b = customSize();
   $('#customValue').setCustomValidity(b < MIN_LIMIT ? t('limit.min') : '');
@@ -78,10 +78,10 @@ export function sync() {
   const preset = PRESETS.includes(settings.limit), custom = customOpen || !preset;
   document.getElementById(custom ? 'sOther' : `s${settings.limit}`).checked = true;
   $('#custom').hidden = !custom;
-  if (!custom || (document.activeElement !== $('#customValue') && document.activeElement !== $('#customUnit') && $('#customValue').validity.valid)) {
+  if (!custom || (!$('#custom').contains(document.activeElement) && $('#customValue').validity.valid)) {
     $('#customValue').setCustomValidity('');
     const mb = settings.limit >= 1e6;
-    $('#customUnit').value = mb ? '1000000' : '1000';
+    $(mb ? '#unitMB' : '#unitKB').checked = true;
     $('#customValue').value = plainNumber(settings.limit / (mb ? 1e6 : 1e3));
   }
   document.getElementById(`scope-${settings.scope}`).checked = true;

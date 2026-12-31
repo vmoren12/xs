@@ -5,8 +5,9 @@ const files = n => n === 1 ? '1 archivo' : `${n} archivos`;
 const list = L => L.join(', ');
 
 export default {
-  'page.title': 'Plaf: comprime PDF, fotos y documentos sin subirlos a internet',
+  'page.title': 'Prensit: comprime PDF, fotos y documentos sin subirlos a internet',
   'page.description': 'Elige cuánto debe pesar cada archivo y mira cómo queda antes de descargarlo. PDF, fotos, Word, Excel, PowerPoint, EPUB y ZIP, con OCR y PDF/A. Todo ocurre en tu navegador.',
+  'brand.tag': 'Comprime archivos sin subirlos a internet',
   'lang.label': 'Idioma',
   'theme.dark': 'Cambiar al tema oscuro',
   'theme.light': 'Cambiar al tema claro',
@@ -45,7 +46,7 @@ export default {
   'drop.kinds': 'PDF, fotos, Word, Excel, PowerPoint, EPUB o ZIP',
   'drop.touch': 'Elige tus archivos',
   'drop.more': 'Añadir archivos',
-  'drop.private': 'Tú eliges cuánto deben pesar. Se comprimen en tu navegador, sin subirse a ningún sitio.',
+  'drop.private': 'Tú eliges cuánto deben pesar y ves el resultado antes de descargarlos.',
   'drop.try': 'Prueba con un ejemplo:',
   'drop.tryPdf': 'PDF escaneado',
   'drop.tryPhoto': 'foto',
@@ -279,7 +280,12 @@ export default {
   'foot.about': 'Funciones y límites',
 
   /* Presentación */
-  'about.title': 'Plaf reduce archivos al tamaño que haga falta',
+  'license.lead': 'Se puede usar, copiar, modificar y distribuir, también con fines comerciales, si se conserva este aviso. Se ofrece sin garantía.',
+  'license.text': 'Texto de la licencia',
+  'credits.lead': 'Prensit utiliza estos componentes, que conservan su propia licencia.',
+  'credits.source': 'Código fuente',
+  'credits.ocr': 'Idiomas de Tesseract', 'credits.pdfFonts': 'Letra de los PDF', 'credits.fonts': 'Letra de la página',
+  'about.title': 'Prensit reduce archivos al tamaño que haga falta',
   'about.lead': 'Funciona dentro del navegador, en este dispositivo. Los archivos no se envían a ningún servidor.',
   'about.limits': 'Límites', 'about.start': 'Empezar', 'about.close': 'Cerrar',
   'about.formatsT': 'Formatos', 'about.formats': 'PDF, JPG, PNG, WebP, Word, Excel, PowerPoint, OpenDocument, EPUB y ZIP.',

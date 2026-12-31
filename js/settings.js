@@ -3,7 +3,7 @@
 import { MIN_LIMIT, MAX_LIMIT, OCR_LANGS } from './config.js';
 import { getLang } from './i18n.js';
 
-const KEY = 'plaf:prefs';
+const KEY = 'prensit:prefs';
 
 export const settings = {
   limit: 2e6,

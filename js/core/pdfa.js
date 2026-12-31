@@ -108,11 +108,11 @@ export function makePdfA(doc, fallbackTitle) {
   let title = '', author = ''; try { title = doc.getTitle() || ''; author = doc.getAuthor() || ''; } catch (e) {}
   title = title || fallbackTitle; const now = new Date(Math.floor(Date.now() / 1000) * 1000), iso = now.toISOString().replace('.000Z', 'Z');
   ctx.trailerInfo.Info = undefined;
-  doc.setTitle(title); if (author) doc.setAuthor(author); doc.setProducer('Plaf'); doc.setCreator('Plaf'); doc.setCreationDate(now); doc.setModificationDate(now);
+  doc.setTitle(title); if (author) doc.setAuthor(author); doc.setProducer('Prensit'); doc.setCreator('Prensit'); doc.setCreationDate(now); doc.setModificationDate(now);
   const xmp = `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/">
 <pdfaid:part>2</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance><dc:format>application/pdf</dc:format><dc:title><rdf:Alt><rdf:li xml:lang="x-default">${xmlEsc(title)}</rdf:li></rdf:Alt></dc:title>${author ? `<dc:creator><rdf:Seq><rdf:li>${xmlEsc(author)}</rdf:li></rdf:Seq></dc:creator>` : ''}
-<xmp:CreateDate>${iso}</xmp:CreateDate><xmp:ModifyDate>${iso}</xmp:ModifyDate><xmp:CreatorTool>Plaf</xmp:CreatorTool><pdf:Producer>Plaf</pdf:Producer></rdf:Description></rdf:RDF></x:xmpmeta>
+<xmp:CreateDate>${iso}</xmp:CreateDate><xmp:ModifyDate>${iso}</xmp:ModifyDate><xmp:CreatorTool>Prensit</xmp:CreatorTool><pdf:Producer>Prensit</pdf:Producer></rdf:Description></rdf:RDF></x:xmpmeta>
 <?xpacket end="w"?>`;
   cat.set(N('Metadata'), ctx.register(ctx.stream(new TextEncoder().encode(xmp), { Type: 'Metadata', Subtype: 'XML' })));
   const id = PDFHexString.of([...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''));

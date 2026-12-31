@@ -1,16 +1,16 @@
 /* Arranque. */
-import { getLang, initLang, setLang } from './i18n.js';
+import { initLang } from './i18n.js';
 import { applySettings, loadSettings } from './settings.js';
-import { $$ } from './lib/dom.js';
-import { refresh, session } from './session.js';
-import { drawLimits, initLimits } from './ui/limits.js';
+import { session } from './session.js';
+import { initLimits } from './ui/limits.js';
 import { initAbout } from './ui/about.js';
 import { initBusy } from './ui/busy.js';
 import { initClear } from './ui/clear.js';
 import { initDock } from './ui/dock.js';
 import { initDrop } from './ui/drop.js';
+import { initLangMenu } from './ui/lang.js';
 import { initReadout } from './ui/readout.js';
-import { initTheme, labelTheme } from './ui/theme.js';
+import { initTheme } from './ui/theme.js';
 import { initList } from './ui/list.js';
 import { initViewer } from './ui/viewer.js';
 
@@ -26,11 +26,8 @@ initDock();
 initDrop();
 initClear();
 initTheme();
+initLangMenu();
 initAbout();
-
-const markLang = () => $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === getLang())));
-$$('[data-lang]').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); markLang(); labelTheme(); drawLimits(); refresh(); }));
-markLang();
 
 addEventListener('beforeunload', e => { if (session.items.length && !session.saved) e.preventDefault(); });
 

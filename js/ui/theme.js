@@ -2,7 +2,7 @@
 import { t } from '../i18n.js';
 import { $ } from '../lib/dom.js';
 
-const KEY = 'plaf:theme'; // también en js/theme.js, que lo aplica al cargar
+const KEY = 'prensit:theme'; // también en js/theme.js, que lo aplica al cargar
 const root = document.documentElement, system = matchMedia('(prefers-color-scheme: dark)');
 const ofSystem = () => system.matches ? 'dark' : 'light';
 const other = () => root.dataset.theme === 'dark' ? 'light' : 'dark';

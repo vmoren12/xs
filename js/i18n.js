@@ -4,7 +4,7 @@ import en from './locales/en.js';
 import { setLocale } from './lib/format.js';
 
 const DICTS = { es, en };
-const KEY = 'plaf:lang';
+const KEY = 'prensit:lang';
 let lang = 'es';
 
 export const getLang = () => lang;

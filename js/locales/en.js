@@ -5,8 +5,9 @@ const files = n => n === 1 ? '1 file' : `${n} files`;
 const list = L => L.join(', ');
 
 export default {
-  'page.title': 'Plaf: compress PDFs, photos and documents without uploading them',
+  'page.title': 'Prensit: compress PDFs, photos and documents without uploading them',
   'page.description': 'Choose how small each file should be and see the result before you download it. PDF, photos, Word, Excel, PowerPoint, EPUB and ZIP, with OCR and PDF/A. Everything happens in your browser.',
+  'brand.tag': 'Compress files without uploading them',
   'lang.label': 'Language',
   'theme.dark': 'Switch to dark theme',
   'theme.light': 'Switch to light theme',
@@ -42,7 +43,7 @@ export default {
   'drop.kinds': 'PDF, photos, Word, Excel, PowerPoint, EPUB or ZIP',
   'drop.touch': 'Choose your files',
   'drop.more': 'Add files',
-  'drop.private': 'You choose how small they should be. They are compressed in your browser and never uploaded.',
+  'drop.private': 'You choose how small they should be and see the result before downloading.',
   'drop.try': 'Try an example:',
   'drop.tryPdf': 'scanned PDF',
   'drop.tryPhoto': 'photo',
@@ -262,7 +263,12 @@ export default {
   'foot.about': 'Features and limits',
 
   /* Presentación */
-  'about.title': 'Plaf reduces files to the size you need',
+  'license.lead': 'It can be used, copied, modified and distributed, including commercially, as long as this notice is kept. It comes with no warranty.',
+  'license.text': 'Licence text',
+  'credits.lead': 'Prensit uses these components, which keep their own licences.',
+  'credits.source': 'Source code',
+  'credits.ocr': 'Tesseract languages', 'credits.pdfFonts': 'PDF fonts', 'credits.fonts': 'Interface fonts',
+  'about.title': 'Prensit reduces files to the size you need',
   'about.lead': 'It runs inside your browser, on this device. Files are never sent to a server.',
   'about.limits': 'Limits', 'about.start': 'Start', 'about.close': 'Close',
   'about.formatsT': 'Formats', 'about.formats': 'PDF, JPG, PNG, WebP, Word, Excel, PowerPoint, OpenDocument, EPUB and ZIP.',
